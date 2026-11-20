@@ -334,7 +334,7 @@ What the look-first check showed (Nov 19):
 ## Waiting for the next app update (as of Nov 19, 2026)
 
 - **Planner zoom on Mac and iPad.** View menu: Zoom In (Cmd +), Zoom Out (Cmd -), Actual Size (Cmd 0). Steps 75, 90, 100, 110, 125, 150, 175, 200 percent. Remembered on the device (`nesos-planner-zoom`). Code is in `DesktopPlannerView.swift` (`PlannerZoom`) and `NesosApp.swift`.
-  - NOT BUILT OR TESTED YET. Send the boat before the next upload and check the build log.
+  - Built and tested by Paige on her Mac on Nov 20, 2026. Works. It still needs to go out in the next TestFlight upload.
   - Starts at 100 percent for everyone. Paige's Chrome default is 125 percent, which is why the app looked smaller to her. Open question: start bigger for everyone?
 - Mac TestFlight build 1.0 (1) is live for the internal group "me". It does not have zoom.
 
@@ -344,3 +344,9 @@ What the look-first check showed (Nov 19):
 - The macOS platform was added to the Nesos app record in App Store Connect.
 - Each app has its own TestFlight tester list. Making a group does not add anyone to it.
 - TestFlight on a Mac uses the Mac App Store's Apple ID. It has no sign-in of its own.
+
+## Drag and drop in the Mac app (fixed Nov 20, 2026)
+
+- Dragging project tiles and panels did nothing in the Mac app. The planner's drag code never put data on the drag, which Chrome allows and Safari's engine (the Mac and iPad app) does not.
+- Fix is in the website: `components/planner/StickyBoard.tsx` sets a private data type (`application/x-nesos-drag`) when a drag starts. No app build needed.
+- Paige confirmed it works after publishing.
