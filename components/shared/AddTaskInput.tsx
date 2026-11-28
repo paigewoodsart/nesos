@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { noteTextColor } from "@/lib/colors";
+import { DatePopover } from "./DatePopover";
 
 interface AddTaskInputProps {
   color: string;
@@ -12,7 +13,8 @@ export function AddTaskInput({ color, onAdd }: AddTaskInputProps) {
   const [text, setText] = useState("");
   const [due, setDue] = useState("");
   const [expanded, setExpanded] = useState(false);
-  const dateRef = useRef<HTMLInputElement>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const dueButtonRef = useRef<HTMLButtonElement>(null);
 
   const commit = () => {
     if (!text.trim()) return;
@@ -20,10 +22,7 @@ export function AddTaskInput({ color, onAdd }: AddTaskInputProps) {
     setText("");
     setDue("");
     setExpanded(false);
-  };
-
-  const openPicker = () => {
-    try { dateRef.current?.showPicker(); } catch { dateRef.current?.click(); }
+    setPickerOpen(false);
   };
 
   const displayDue = due
@@ -49,7 +48,9 @@ export function AddTaskInput({ color, onAdd }: AddTaskInputProps) {
         <div className="flex items-center gap-2 mt-1.5 pl-6">
           {/* Calendar date picker */}
           <button
-            onClick={openPicker}
+            ref={dueButtonRef}
+            type="button"
+            onClick={() => setPickerOpen((open) => !open)}
             className="relative flex items-center gap-1.5 text-xs px-2 py-1 rounded border transition-colors"
             style={{
               fontFamily: "var(--font-body)",
@@ -66,19 +67,22 @@ export function AddTaskInput({ color, onAdd }: AddTaskInputProps) {
             {due && (
               <span
                 onPointerDown={(e) => { e.stopPropagation(); setDue(""); }}
+                onClick={(e) => e.stopPropagation()}
                 className="ml-0.5 opacity-50 hover:opacity-100"
               >
                 ×
               </span>
             )}
           </button>
-          <input
-            ref={dateRef}
-            type="date"
-            value={due}
-            onChange={(e) => setDue(e.target.value)}
-            className="sr-only"
-          />
+          {pickerOpen && (
+            <DatePopover
+              anchorRef={dueButtonRef}
+              value={due}
+              accent={color}
+              onSelect={(value) => { setDue(value); setPickerOpen(false); }}
+              onClose={() => setPickerOpen(false)}
+            />
+          )}
           <button
             onClick={commit}
             disabled={!text.trim()}
