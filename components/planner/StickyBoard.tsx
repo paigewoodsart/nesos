@@ -7,6 +7,7 @@ import { NEUTRAL_SYSTEM_DEFAULTS, NEUTRAL_PROJECT_DEFAULT_COLOR, NEUTRAL_WARM_CO
 import type { Theme } from "@/lib/theme";
 import { DueBadge } from "@/components/shared/DueBadge";
 import { AddTaskInput } from "@/components/shared/AddTaskInput";
+import { DatePopover } from "@/components/shared/DatePopover";
 import { AddGoalInline } from "@/components/shared/AddGoalInline";
 import { MiniCalendar } from "./MiniCalendar";
 import { DailyAffirmation } from "./DailyAffirmation";
@@ -47,6 +48,18 @@ function ClientTaskRow({
   const editDueRef = useRef(task.dueDate ?? "");
   const tappingDate = useRef(false);
   const committed = useRef(false);
+  const [pickingDate, setPickingDate] = useState(false);
+  const [pickerValue, setPickerValue] = useState("");
+  const textRef = useRef<HTMLInputElement>(null);
+  const dateButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Closing the date picker puts the cursor back in the task's text, so
+  // Enter or clicking away saves the change as usual.
+  const closeDatePicker = () => {
+    tappingDate.current = false;
+    setPickingDate(false);
+    textRef.current?.focus();
+  };
   const fileCount = taskFiles?.length ?? 0;
 
   const commit = () => {
@@ -57,6 +70,8 @@ function ClientTaskRow({
     const newDue = editDueRef.current;
     if (newDue !== (task.dueDate ?? "")) onSetDue(newDue || null);
     setEditing(false);
+    setPickingDate(false);
+    tappingDate.current = false;
     setTimeout(() => { committed.current = false; }, 200);
   };
 
@@ -69,29 +84,46 @@ function ClientTaskRow({
       {editing ? (
         <div className="col-span-5 flex items-center gap-2 py-0.5">
           <input
+            ref={textRef}
             autoFocus
             value={textDraft}
             onChange={(e) => setTextDraft(e.target.value)}
             onBlur={() => setTimeout(() => { if (tappingDate.current) return; commit(); }, 100)}
-            onKeyDown={(e) => { if (e.key === "Enter") commit(); if (e.key === "Escape") setEditing(false); }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commit();
+              if (e.key === "Escape") { tappingDate.current = false; setPickingDate(false); setEditing(false); }
+            }}
             className="flex-1 text-base bg-transparent border-b border-paper-ink-light/50 outline-none [font-family:var(--font-body)]"
             style={{ color: "#1A1A1A" }}
           />
-          {/* Calendar - overlay input, ref-based to avoid re-render */}
-          <div
-            className="relative w-9 h-9 flex items-center justify-center flex-shrink-0"
-            onMouseDown={() => { tappingDate.current = true; setTimeout(() => { tappingDate.current = false; }, 500); }}
+          {/* Calendar - opens the planner's own date picker */}
+          <button
+            ref={dateButtonRef}
+            type="button"
+            aria-label="Change due date"
+            onMouseDown={(e) => {
+              e.preventDefault(); // keep the cursor in the text box
+              if (pickingDate) { closeDatePicker(); return; }
+              tappingDate.current = true;
+              setPickerValue(editDueRef.current);
+              setPickingDate(true);
+            }}
+            className="relative w-9 h-9 flex items-center justify-center flex-shrink-0 text-paper-ink-light hover:text-paper-ink transition-colors"
           >
-            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" className="text-paper-ink-light pointer-events-none">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" className="pointer-events-none">
               <rect x="1" y="3" width="14" height="12" rx="2" stroke="currentColor" strokeWidth="1.4"/>
               <path d="M5 1v3M11 1v3M1 7h14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
             </svg>
-            <input type="date" defaultValue={task.dueDate ?? ""}
-              onChange={(e) => { editDueRef.current = e.target.value; }}
-              className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-              style={{ fontSize: 16 }}
+          </button>
+          {pickingDate && (
+            <DatePopover
+              anchorRef={dateButtonRef}
+              value={pickerValue}
+              accent={color}
+              onSelect={(value) => { editDueRef.current = value; closeDatePicker(); }}
+              onClose={closeDatePicker}
             />
-          </div>
+          )}
           {/* Check */}
           <button onMouseDown={(e) => { e.preventDefault(); commit(); }}
             className="flex-shrink-0 w-9 h-9 flex items-center justify-center text-paper-ink-light hover:text-green-600 transition-colors">
