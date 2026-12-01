@@ -38,12 +38,12 @@ struct Wordmark: View {
                 // Aboreto is the typeface her N comes from.
                 Text("NESOS")
                     .font(NFont.aboreto(24))
-                    .tracking(24 * -0.04)
+                    .tracking(sz(24) * -0.04)
                     .foregroundStyle(Theme.accent)
             } else {
                 NMark()
                     .fill(Theme.accent)
-                    .frame(width: 18, height: 22)
+                    .frame(width: sz(18), height: sz(22))
             }
         }
         .accessibilityElement(children: .ignore)
@@ -51,7 +51,8 @@ struct Wordmark: View {
     }
 }
 
-/// The 44pt frosted circle buttons (back, account).
+/// The 44pt frosted circle buttons (back, account). Sizes are design
+/// values from the phone storyboard; `sz` draws them larger on iPad.
 struct CircleIconButton: View {
     let icon: NIcon
     let label: String
@@ -63,10 +64,10 @@ struct CircleIconButton: View {
         Button(action: action) {
             Icon(icon, size: size * 20 / 44)
                 .foregroundStyle(Theme.inkLight)
-                .frame(width: size, height: size)
+                .frame(width: sz(size), height: sz(size))
                 .background(Theme.glass, in: Circle())
                 .overlay(Circle().stroke(Theme.glassBorder, lineWidth: 1))
-                .frame(width: 44, height: 44)
+                .frame(width: sz(44), height: sz(44))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -100,10 +101,10 @@ struct HeaderBar: View {
             if let onAccount {
                 CircleIconButton(icon: .person, label: "Account", action: onAccount)
             } else {
-                Color.clear.frame(width: 44, height: 44)
+                Color.clear.frame(width: sz(44), height: sz(44))
             }
         }
-        .padding(.bottom, 18)
+        .padding(.bottom, sz(18))
     }
 }
 
@@ -120,17 +121,17 @@ struct SectionHeader: View {
             Text(title).caps(11, spacing: 0.24).foregroundStyle(titleColor)
             Spacer()
             Button(action: onToggle) {
-                HStack(spacing: 6) {
+                HStack(spacing: sz(6)) {
                     Text(isOpen ? "CLOSE" : "ADD").caps(11, spacing: 0.24)
                     Icon(isOpen ? .close : .plus, size: 13)
                 }
                 .foregroundStyle(isOpen ? Theme.inkLight : addColor)
-                .frame(height: 28)
+                .frame(height: sz(28))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
-        .padding(.trailing, 13)
+        .padding(.trailing, sz(13))
     }
 }
 
@@ -142,10 +143,10 @@ struct TileBar<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        HStack(spacing: 8) { content }
-            .padding(.leading, leading)
-            .padding(.trailing, trailing)
-            .frame(height: height)
+        HStack(spacing: sz(8)) { content }
+            .padding(.leading, sz(leading))
+            .padding(.trailing, sz(trailing))
+            .frame(height: sz(height))
             .frame(maxWidth: .infinity)
             .background(Color.white.opacity(0.22))
     }
@@ -161,9 +162,9 @@ struct CardBackground: ViewModifier {
     func body(content: Content) -> some View {
         let dark = scheme == .dark
         content
-            .background(Color.white.opacity(dark ? opacity * 0.22 : opacity), in: RoundedRectangle(cornerRadius: 7))
+            .background(Color.white.opacity(dark ? opacity * 0.22 : opacity), in: RoundedRectangle(cornerRadius: sz(7)))
             .overlay(
-                RoundedRectangle(cornerRadius: 7)
+                RoundedRectangle(cornerRadius: sz(7))
                     .stroke(Color.white.opacity(dark ? borderOpacity * 0.26 : borderOpacity), lineWidth: 1)
             )
     }
@@ -176,9 +177,10 @@ extension View {
 
     /// Frosted glass, for floating buttons.
     func frosted(radius: CGFloat = 7) -> some View {
-        background(Theme.frost, in: RoundedRectangle(cornerRadius: radius))
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: radius))
-            .overlay(RoundedRectangle(cornerRadius: radius).stroke(Theme.cardBorder, lineWidth: 1))
+        let corner = sz(radius)
+        return background(Theme.frost, in: RoundedRectangle(cornerRadius: corner))
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: corner))
+            .overlay(RoundedRectangle(cornerRadius: corner).stroke(Theme.cardBorder, lineWidth: 1))
             .shadow(color: Color(hex: "#184e77").opacity(0.08), radius: 7, y: 4)
     }
 
@@ -217,7 +219,7 @@ struct BarScroll<Content: View>: View {
     var body: some View {
         ScrollView {
             content
-                .padding(.trailing, gap + 5)
+                .padding(.trailing, sz(gap + 5))
                 .onGeometryChange(for: CGRect.self) { proxy in
                     proxy.frame(in: .named("bar-scroll"))
                 } action: { frame in
@@ -234,7 +236,7 @@ struct BarScroll<Content: View>: View {
 
     @ViewBuilder private var bar: some View {
         if contentHeight > viewHeight + 1, viewHeight > 0 {
-            let thumbHeight = max(28, viewHeight * viewHeight / contentHeight)
+            let thumbHeight = max(sz(28), viewHeight * viewHeight / contentHeight)
             let progress = min(1, max(0, offset / (contentHeight - viewHeight)))
             ZStack(alignment: .top) {
                 Capsule().fill(Theme.scrollTrack)
@@ -242,7 +244,7 @@ struct BarScroll<Content: View>: View {
                     .frame(height: thumbHeight)
                     .offset(y: progress * (viewHeight - thumbHeight))
             }
-            .frame(width: 5, height: viewHeight)
+            .frame(width: sz(5), height: viewHeight)
             .allowsHitTesting(false)
         }
     }
@@ -260,11 +262,11 @@ struct DueChip: View {
                 Text(text)
                     .font(NFont.playfair(10))
                     .foregroundStyle(.white)
-                    .frame(width: 42)
-                    .padding(.vertical, 2)
-                    .background(faded ? tint.opacity(0.45) : tint.fill, in: RoundedRectangle(cornerRadius: 4))
+                    .frame(width: sz(42))
+                    .padding(.vertical, sz(2))
+                    .background(faded ? tint.opacity(0.45) : tint.fill, in: RoundedRectangle(cornerRadius: sz(4)))
             } else {
-                Color.clear.frame(width: 42, height: 1)
+                Color.clear.frame(width: sz(42), height: sz(1))
             }
         }
     }
@@ -284,7 +286,7 @@ struct CheckCircle: View {
                 Circle().strokeBorder(Theme.ink.opacity(0.28), lineWidth: 1.5)
             }
         }
-        .frame(width: 20, height: 20)
+        .frame(width: sz(20), height: sz(20))
     }
 }
 
@@ -299,9 +301,9 @@ struct TaskRow: View {
     let onTap: () -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: sz(10)) {
             DueChip(text: DueDate.label(task.dueDate), tint: tint, faded: task.done)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: sz(2)) {
                 Text(task.text)
                     .font(NFont.inter(13))
                     .strikethrough(task.done)
@@ -314,15 +316,15 @@ struct TaskRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onToggle) {
                 CheckCircle(done: task.done, tint: tint)
-                    .frame(width: 36, height: 36)
+                    .frame(width: sz(36), height: sz(36))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.trailing, -8)
+            .padding(.trailing, sz(-8))
             .accessibilityLabel(task.done ? "Mark not done" : "Mark done")
         }
-        .padding(.horizontal, 12)
-        .frame(height: height)
+        .padding(.horizontal, sz(12))
+        .frame(height: sz(height))
         .card(task.done ? 0.35 : openOpacity, borderOpacity: task.done && projectName == nil ? 0.6 : 0.85)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
@@ -336,31 +338,31 @@ struct QuoteDateRow: View {
     var body: some View {
         let quote = Quotes.today
         let palette = store.palette
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: sz(10)) {
+            VStack(alignment: .leading, spacing: sz(6)) {
                 Text(quote.quote)
                     .font(NFont.inter(11))
-                    .lineSpacing(11 * 0.4 - 2)
+                    .lineSpacing(sz(11 * 0.4 - 2))
                     .foregroundStyle(Theme.ink)
                     .minimumScaleFactor(0.8)
                 Text(quote.byline)
                     .font(NFont.inter(10))
                     .foregroundStyle(Theme.inkLight)
             }
-            .padding(.leading, 10)
-            .overlay(alignment: .leading) { Rectangle().fill(palette.base).frame(width: 2) }
-            .padding(12)
+            .padding(.leading, sz(10))
+            .overlay(alignment: .leading) { Rectangle().fill(palette.base).frame(width: sz(2)) }
+            .padding(sz(12))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .card()
 
             TimelineView(.everyMinute) { context in
                 VStack(alignment: .leading, spacing: 0) {
                     Text(Self.format(context.date, "MMMM")).caps(10)
-                        .padding([.top, .horizontal], 12)
+                        .padding([.top, .horizontal], sz(12))
                     Spacer(minLength: 0)
                     Text(Self.format(context.date, "d"))
                         .font(NFont.playfair(34))
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, sz(12))
                     Spacer(minLength: 0)
                     TileBar {
                         Text(Self.format(context.date, "EEEE")).caps(10)
@@ -368,14 +370,14 @@ struct QuoteDateRow: View {
                     }
                 }
                 .foregroundStyle(palette.onBase)
-                .frame(width: 136)
+                .frame(width: sz(136))
                 .frame(maxHeight: .infinity)
                 .background(palette.base)
-                .clipShape(RoundedRectangle(cornerRadius: 7))
+                .clipShape(RoundedRectangle(cornerRadius: sz(7)))
             }
         }
-        .frame(height: 108)
-        .padding(.trailing, 13)
+        .frame(height: sz(108))
+        .padding(.trailing, sz(13))
     }
 
     private static func format(_ date: Date, _ pattern: String) -> String {
@@ -396,12 +398,12 @@ struct ErrorBanner: View {
                 .font(NFont.inter(12))
                 .foregroundStyle(Theme.danger)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
+                .padding(.horizontal, sz(14))
+                .padding(.vertical, sz(10))
                 .frosted()
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, sz(20))
     }
 }
 

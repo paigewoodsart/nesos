@@ -42,10 +42,10 @@ struct ProfileView: View {
             HeaderBar(onBack: { path.removeLast() }, onAccount: nil, showsName: true)
 
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 12) {
+                HStack(spacing: sz(12)) {
                     Text(String(displayName.prefix(1)).uppercased())
                         .font(NFont.playfair(18))
-                        .frame(width: 40, height: 40)
+                        .frame(width: sz(40), height: sz(40))
                         .background(Color.white.opacity(0.3), in: Circle())
                     if editingName {
                         TextField("", text: $nameDraft, prompt: Text("Your name").foregroundStyle(store.palette.onBase.opacity(0.7)))
@@ -57,7 +57,7 @@ struct ProfileView: View {
                             .submitLabel(.done)
                             .onSubmit(saveName)
                             .overlay(alignment: .bottom) {
-                                Rectangle().fill(store.palette.onBase.opacity(0.6)).frame(height: 1.5).offset(y: 4)
+                                Rectangle().fill(store.palette.onBase.opacity(0.6)).frame(height: sz(1.5)).offset(y: sz(4))
                             }
                     } else {
                         Text(displayName).caps(16, spacing: 0.24).lineLimit(1).minimumScaleFactor(0.7)
@@ -74,13 +74,13 @@ struct ProfileView: View {
                         }
                     } label: {
                         Icon(editingName ? .check : .pencil, size: 15)
-                            .frame(width: 40, height: 40)
+                            .frame(width: sz(40), height: sz(40))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(editingName ? "Save name" : "Edit name")
                 }
-                .padding(EdgeInsets(top: 14, leading: 16, bottom: 0, trailing: 6))
+                .padding(EdgeInsets(top: sz(14), leading: sz(16), bottom: 0, trailing: sz(6)))
                 Spacer(minLength: 0)
                 TileBar(height: 28, leading: 16, trailing: 16) {
                     if auth.isGuest {
@@ -90,27 +90,27 @@ struct ProfileView: View {
                     } else {
                         Text(auth.email ?? "SIGNED IN")
                             .font(NFont.inter(10, .semibold))
-                            .tracking(1)
+                            .tracking(sz(1))
                             .lineLimit(1)
                     }
                     Spacer(minLength: 0)
                 }
             }
             .foregroundStyle(store.palette.onBase)
-            .frame(height: 96)
+            .frame(height: sz(96))
             .background(store.palette.base)
-            .clipShape(RoundedRectangle(cornerRadius: 7))
+            .clipShape(RoundedRectangle(cornerRadius: sz(7)))
 
             Text("YOUR COLOR").caps(11, spacing: 0.24).foregroundStyle(Theme.inkSoft)
 
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: sz(8)) {
+                HStack(spacing: sz(8)) {
                     ForEach(Palette.presets, id: \.self) { hex in
                         Button { store.setPersonalColor(hex) } label: {
-                            RoundedRectangle(cornerRadius: 7)
+                            RoundedRectangle(cornerRadius: sz(7))
                                 .fill(Color(hex: hex))
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 36)
+                                .frame(height: sz(36))
                                 .overlay { if isPersonal(hex) { selectionRing } }
                         }
                         .buttonStyle(.plain)
@@ -120,9 +120,9 @@ struct ProfileView: View {
                         Icon(.plus, size: 14)
                             .foregroundStyle(hasCustomPersonal ? store.palette.onBase : Theme.accent)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 36)
-                            .background(hasCustomPersonal ? store.palette.base : Theme.card, in: RoundedRectangle(cornerRadius: 7))
-                            .overlay(RoundedRectangle(cornerRadius: 7).stroke(Theme.cardBorder, lineWidth: 1))
+                            .frame(height: sz(36))
+                            .background(hasCustomPersonal ? store.palette.base : Theme.card, in: RoundedRectangle(cornerRadius: sz(7)))
+                            .overlay(RoundedRectangle(cornerRadius: sz(7)).stroke(Theme.cardBorder, lineWidth: 1))
                             .overlay { if hasCustomPersonal { selectionRing } }
                     }
                     .buttonStyle(.plain)
@@ -136,7 +136,7 @@ struct ProfileView: View {
 
             Text("THEME").caps(11, spacing: 0.24).foregroundStyle(Theme.inkSoft)
 
-            HStack(spacing: 10) {
+            HStack(spacing: sz(10)) {
                 themeButton("PASTEL", selected: store.theme == "original", label: Theme.fixedInkSoft) {
                     BoardBackground.pastel
                 } action: { store.setTheme("original") }
@@ -162,14 +162,14 @@ struct ProfileView: View {
 
             Text("MORE").caps(11, spacing: 0.24).foregroundStyle(Theme.inkSoft)
 
-            VStack(spacing: 6) {
+            VStack(spacing: sz(6)) {
                 linkRow("HOW NESOS WORKS", url: Config.baseURL)
                 linkRow("PRIVACY POLICY", url: Config.privacyURL)
             }
 
             Spacer(minLength: 0)
 
-            VStack(spacing: 12) {
+            VStack(spacing: sz(12)) {
                 Button {
                     WebSession.clear()
                     store.reset()
@@ -178,7 +178,7 @@ struct ProfileView: View {
                     Text(auth.isGuest ? "LEAVE GUEST MODE" : "SIGN OUT").caps(11, spacing: 0.24)
                         .foregroundStyle(Theme.accent)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 48)
+                        .frame(height: sz(48))
                         .frosted()
                 }
                 .buttonStyle(.plain)
@@ -187,14 +187,14 @@ struct ProfileView: View {
                     Button { confirmDelete = true } label: {
                         Text(deleting ? "DELETING…" : "DELETE ACCOUNT").caps(9, spacing: 0.24)
                             .foregroundStyle(Theme.danger)
-                            .frame(height: 32)
+                            .frame(height: sz(32))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .disabled(deleting)
                 }
             }
-            .padding(.bottom, 18)
+            .padding(.bottom, sz(18))
         }
         .sheet(item: $picking) { target in
             ColorPickerSheet(hex: target == .theme ? store.customColor : store.personalColor) { hex in
@@ -229,8 +229,8 @@ struct ProfileView: View {
 
     private var selectionRing: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8).stroke(Color.white, lineWidth: 2).padding(-1)
-            RoundedRectangle(cornerRadius: 10).stroke(Theme.ink, lineWidth: 2).padding(-3)
+            RoundedRectangle(cornerRadius: sz(8)).stroke(Color.white, lineWidth: 2).padding(sz(-1))
+            RoundedRectangle(cornerRadius: sz(10)).stroke(Theme.ink, lineWidth: 2).padding(sz(-3))
         }
     }
 
@@ -244,15 +244,15 @@ struct ProfileView: View {
         Button(action: action) {
             swatch()
                 .frame(maxWidth: .infinity)
-                .frame(height: 64)
+                .frame(height: sz(64))
                 .overlay(alignment: .bottom) {
                     Text(title).caps(9).foregroundStyle(label).lineLimit(1).minimumScaleFactor(0.8)
-                        .padding(.bottom, 8)
-                        .padding(.horizontal, 4)
+                        .padding(.bottom, sz(8))
+                        .padding(.horizontal, sz(4))
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 7))
+                .clipShape(RoundedRectangle(cornerRadius: sz(7)))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 7)
+                    RoundedRectangle(cornerRadius: sz(7))
                         .strokeBorder(selected ? Theme.accent : Theme.cardBorder, lineWidth: selected ? 2 : 1)
                 )
         }
@@ -269,8 +269,8 @@ struct ProfileView: View {
                 Icon(.forward, size: 14)
             }
             .foregroundStyle(Theme.ink)
-            .padding(.horizontal, 14)
-            .frame(height: 48)
+            .padding(.horizontal, sz(14))
+            .frame(height: sz(48))
             .card()
         }
     }

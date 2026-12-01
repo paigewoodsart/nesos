@@ -6,20 +6,12 @@ import UIKit
 import AppKit
 #endif
 
-/// Decides what to show: sign-in, the iPhone app, or the desktop planner on
-/// Mac and iPad.
+/// Decides what to show: sign-in, the phone layout (iPhone and iPad), or the
+/// desktop planner on Mac.
 struct ContentView: View {
     @Environment(AuthStore.self) private var auth
     @Environment(AppStore.self) private var store
     @Environment(QuickAddRouter.self) private var router
-    #if os(iOS)
-    /// Width of the app's window. On iPad it changes with Split View, Slide
-    /// Over and resizable windows. Zero until the first layout.
-    @State private var windowWidth: CGFloat = 0
-    /// Below this width (in points) the iPad shows the phone layout. The
-    /// website's planner needs at least two columns' worth of room.
-    private static let phoneLayoutBelow: CGFloat = 600
-    #endif
 
     var body: some View {
         @Bindable var router = router
@@ -46,7 +38,16 @@ struct ContentView: View {
         }
         .preferredColorScheme(auth.hasSession && showsPhoneApp && store.boardIsDark ? .dark : .light)
         #if os(iOS)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { windowWidth = $0 }
+        // iPad draws the phone layout with larger blocks. How much larger
+        // depends on the window: upright, sideways, or split screen. The
+        // measuring view ignores the keyboard, so typing doesn't shrink things.
+        .background {
+            Color.clear
+                .ignoresSafeArea(.keyboard)
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                    if UIDevice.current.userInterfaceIdiom == .pad { UIScale.shared.fit(to: size) }
+                }
+        }
         #endif
         .onChange(of: auth.hasSession) { _, has in
             if !has {
@@ -56,22 +57,13 @@ struct ContentView: View {
         }
     }
 
-    #if os(iOS)
-    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
-
-    /// iPad in split screen or a small window: too narrow for the planner.
-    private var isNarrowPad: Bool {
-        isPad && windowWidth > 0 && windowWidth < Self.phoneLayoutBelow
-    }
-    #endif
-
-    /// iPad shows the desktop planner when there is room for it. Guest mode
-    /// has no website session, so a guest gets the phone app on iPad too.
+    /// iPhone and iPad use the native phone layout. The Mac shows the
+    /// website's desktop planner in a window.
     private var showsPhoneApp: Bool {
         #if os(macOS)
         false
         #else
-        !isPad || auth.isGuest || isNarrowPad
+        true
         #endif
     }
 
@@ -79,25 +71,7 @@ struct ContentView: View {
         #if os(macOS)
         DesktopPlannerView()
         #else
-        if !isPad || auth.isGuest {
-            PhoneRoot()
-        } else {
-            // The planner stays loaded underneath the phone layout, so its
-            // website session and place survive a trip through split screen.
-            ZStack {
-                DesktopPlannerView()
-                    .opacity(isNarrowPad ? 0 : 1)
-                    .allowsHitTesting(!isNarrowPad)
-                    .accessibilityHidden(isNarrowPad)
-                if isNarrowPad {
-                    PhoneRoot()
-                }
-            }
-            .onChange(of: isNarrowPad) { _, narrow in
-                // Back to the wide layout: show what changed on the phone side.
-                if !narrow { router.reload() }
-            }
-        }
+        PhoneRoot()
         #endif
     }
 }

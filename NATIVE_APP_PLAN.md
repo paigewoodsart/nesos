@@ -371,3 +371,23 @@ Where it lives:
 Also in this change: the "still in beta" bar is hidden inside the Mac and iPad app (`useIsNesosApp`), because App Store apps cannot call themselves beta. Browsers still show it.
 
 Checked by Claude at 1366, 1194, 1024, 834 and 744 wide with sample data. Not yet checked: a real iPad, and the Week and Month calendar views at narrow widths.
+
+## iPad uses the phone layout, with larger blocks (built Dec 1, 2026)
+
+This replaces the "one planner, four screen sizes" idea above for iPad. After trying the web planner on her iPad, Paige chose the native phone layout instead: "use the phone layout and functions for the ipad version, just larger blocks." Four project tiles across when sideways.
+
+Storyboard: the row "iPad, new direction: your phone layout with larger blocks".
+
+How it works:
+- Every design size and font in the phone screens goes through `sz(...)` (in `Theme.swift`). `UIScale.shared.value` is 1 on iPhone and Mac.
+- On iPad, `UIScale.fit(to:)` picks the scale from the window: about 1.5 upright and 1.35 sideways on an 11-inch iPad, down to 1 in a narrow split screen. `ContentView` measures the window (ignoring the keyboard) and calls it.
+- Home shows 2, 3 or 4 project tiles across, from `UIScale.shared.projectColumns`.
+- Sizes passed to our own components (Icon, TileBar, TaskRow, CircleIconButton, caps, NFont) are design values; the component scales inside. Do not wrap those call sites in `sz`.
+- iPad no longer shows the website planner, so it has no Calendar panel or Week and Month views. Mac still does.
+- The File and View menu commands (New Task, Reload Planner, zoom) are Mac only now.
+
+The website's three and two column layouts are still live. They serve small browser windows and the Mac app.
+
+Status: builds cleanly for iOS and Mac. Not yet seen on a real iPad.
+
+Still open: project order is saved per device (phone app on the device, website in the browser). Offered: save it to the account so every device matches.

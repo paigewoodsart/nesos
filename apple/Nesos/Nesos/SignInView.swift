@@ -14,25 +14,25 @@ struct SignInView: View {
         ZStack {
             BoardBackground(theme: "original", customColor: "#EBE5DE")
 
-            VStack(spacing: 10) {
+            VStack(spacing: sz(10)) {
                 Spacer()
 
                 // Her N above the name, in the same ink as the word.
                 NMark()
                     .fill(Theme.ocean)
-                    .frame(width: 52, height: 64)
-                    .padding(.bottom, 18)
+                    .frame(width: sz(52), height: sz(64))
+                    .padding(.bottom, sz(18))
                     .accessibilityHidden(true)
                 Text("NESOS")
                     .font(NFont.aboreto(44))
-                    .tracking(44 * 0.12)
+                    .tracking(sz(44) * 0.12)
                     .foregroundStyle(Theme.ocean)
                 Text("YOUR WORK, YOUR RHYTHM, YOUR ISLAND.")
                     .caps(10, spacing: 0.28, weight: .regular)
                     .foregroundStyle(Theme.ocean.opacity(0.8))
                     .multilineTextAlignment(.center)
 
-                VStack(spacing: 10) {
+                VStack(spacing: sz(10)) {
                     signInButton("SIGN IN WITH GOOGLE", provider: "google", background: Theme.ocean, showsApple: false)
                     signInButton("SIGN IN WITH APPLE", provider: "apple", background: .black, showsApple: true)
 
@@ -42,21 +42,21 @@ struct SignInView: View {
                         Text("CONTINUE AS GUEST").caps(11, spacing: 0.26)
                             .foregroundStyle(Theme.accent)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 52)
+                            .frame(height: sz(52))
                             .frosted()
                     }
                     .buttonStyle(.plain)
                     #endif
                 }
                 .disabled(busy)
-                .padding(.top, 36)
+                .padding(.top, sz(36))
 
                 if let errorMessage {
                     Text(errorMessage)
                         .font(NFont.inter(12))
                         .foregroundStyle(Theme.danger)
                         .multilineTextAlignment(.center)
-                        .padding(.top, 6)
+                        .padding(.top, sz(6))
                 }
 
                 Spacer()
@@ -64,13 +64,13 @@ struct SignInView: View {
                 Link(destination: Config.privacyURL) {
                     Text("PRIVACY POLICY").caps(9, spacing: 0.24)
                         .foregroundStyle(Theme.inkSoft)
-                        .frame(width: 140, height: 32)
+                        .frame(width: sz(140), height: sz(32))
                         .frosted()
                 }
-                .padding(.bottom, 20)
+                .padding(.bottom, sz(20))
             }
-            .padding(.horizontal, 32)
-            .frame(maxWidth: 420)
+            .padding(.horizontal, sz(32))
+            .frame(maxWidth: sz(420))
         }
     }
 
@@ -78,16 +78,16 @@ struct SignInView: View {
         Button {
             Task { await signIn(provider: provider) }
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: sz(8)) {
                 if showsApple {
-                    Image(systemName: "apple.logo").font(.system(size: 14, weight: .medium))
+                    Image(systemName: "apple.logo").font(.system(size: sz(14), weight: .medium))
                 }
                 Text(title).caps(11, spacing: 0.26)
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
-            .frame(height: 52)
-            .background(background, in: RoundedRectangle(cornerRadius: 7))
+            .frame(height: sz(52))
+            .background(background, in: RoundedRectangle(cornerRadius: sz(7)))
         }
         .buttonStyle(.plain)
     }

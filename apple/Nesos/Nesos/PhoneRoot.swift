@@ -54,18 +54,19 @@ struct Screen<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) { content }
-            .padding(.horizontal, 20)
-            .padding(.top, 4)
-            .padding(.bottom, 8)
-            .frame(maxWidth: 560, maxHeight: .infinity, alignment: .top)
+        VStack(alignment: .leading, spacing: sz(16)) { content }
+            .padding(.horizontal, sz(UIScale.shared.gutter))
+            .padding(.top, sz(4))
+            .padding(.bottom, sz(8))
+            // A phone layout on a big phone stops at 560pt. On iPad it fills the screen.
+            .frame(maxWidth: UIScale.shared.isPad ? .infinity : 560, maxHeight: .infinity, alignment: .top)
             .frame(maxWidth: .infinity)
             .background(BoardBackground(theme: store.theme, customColor: store.customColor))
             .toolbar(.hidden, for: .navigationBar)
             .overlay(alignment: .bottom) {
                 if let message = store.errorMessage {
                     ErrorBanner(message: message) { store.errorMessage = nil }
-                        .padding(.bottom, 12)
+                        .padding(.bottom, sz(12))
                         .transition(.opacity)
                 }
             }
@@ -108,7 +109,7 @@ struct HomeView: View {
         Screen {
             HomeBanner { path.append(.profile) }
 
-            HStack(spacing: 10) {
+            HStack(spacing: sz(10)) {
                 ForEach(DueSection.allCases) { section in
                     DueTile(section: section, count: store.count(section)) {
                         path.append(.due(section, adding: false))
@@ -126,7 +127,7 @@ struct HomeView: View {
                 ProjectEditCard(project: nil) { _ in
                     withAnimation(.easeOut(duration: 0.2)) { adding = false }
                 }
-                .padding(.trailing, 13)
+                .padding(.trailing, sz(13))
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
 
@@ -139,7 +140,11 @@ struct HomeView: View {
                 }
             } else {
                 BarScroll {
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    // Two across on a phone; up to four on a sideways iPad.
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: sz(10)), count: UIScale.shared.projectColumns),
+                        spacing: sz(10)
+                    ) {
                         ForEach(store.projects) { project in
                             ProjectTile(project: project, count: store.openCount(project.id)) {
                                 path.append(.project(project.id, adding: false))
@@ -158,7 +163,7 @@ struct HomeView: View {
                             )
                         }
                     }
-                    .padding(.bottom, 22)
+                    .padding(.bottom, sz(22))
                 }
                 .scrollFade()
                 .frame(maxHeight: .infinity)
@@ -170,7 +175,7 @@ struct HomeView: View {
 
             if !keyboardUp {
                 QuoteDateRow()
-                    .padding(.top, -13)
+                    .padding(.top, sz(-13))
             }
         }
         .trackKeyboard($keyboardUp)
@@ -214,13 +219,13 @@ struct HomeBanner: View {
 
     var body: some View {
         let ink = Palette.bannerText(on: store.personalColor, darkBoard: store.boardIsDark)
-        HStack(spacing: 12) {
+        HStack(spacing: sz(12)) {
             // The N takes the same width as the profile button, so the
             // greeting sits in the true middle of the banner.
             NMark()
                 .fill(ink)
-                .frame(width: 18, height: 22)
-                .frame(width: 34, alignment: .leading)
+                .frame(width: sz(18), height: sz(22))
+                .frame(width: sz(34), alignment: .leading)
                 .accessibilityHidden(true)
             TimelineView(.everyMinute) { context in
                 Text(greeting(at: context.date))
@@ -233,19 +238,19 @@ struct HomeBanner: View {
             Button(action: onProfile) {
                 Icon(.person, size: 18)
                     .foregroundStyle(ink)
-                    .frame(width: 38, height: 38)
+                    .frame(width: sz(38), height: sz(38))
                     .background(Color.white.opacity(0.3), in: Circle())
                     .overlay(Circle().stroke(Color.white.opacity(0.6), lineWidth: 1))
-                    .frame(width: 44, height: 44)
+                    .frame(width: sz(44), height: sz(44))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Account")
         }
-        .padding(.leading, 16)
-        .padding(.trailing, 6)
-        .frame(height: 56)
-        .background(store.palette.base.opacity(0.7), in: RoundedRectangle(cornerRadius: 7))
+        .padding(.leading, sz(16))
+        .padding(.trailing, sz(6))
+        .frame(height: sz(56))
+        .background(store.palette.base.opacity(0.7), in: RoundedRectangle(cornerRadius: sz(7)))
     }
 
     /// "Good morning, Paige". Guests and accounts with no name get no name.
@@ -268,7 +273,7 @@ struct DueTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(section.title).caps(10).lineLimit(1).minimumScaleFactor(0.8)
-                .padding(EdgeInsets(top: 12, leading: 12, bottom: 0, trailing: 12))
+                .padding(EdgeInsets(top: sz(12), leading: sz(12), bottom: 0, trailing: sz(12)))
             Spacer(minLength: 0)
             TileBar(leading: 12, trailing: 0) {
                 Text("\(count)").caps(10)
@@ -278,10 +283,10 @@ struct DueTile: View {
         }
         .foregroundStyle(store.palette.text(section))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 64)
+        .frame(height: sz(64))
         .background(store.palette.color(section))
-        .clipShape(RoundedRectangle(cornerRadius: 7))
-        .contentShape(RoundedRectangle(cornerRadius: 7))
+        .clipShape(RoundedRectangle(cornerRadius: sz(7)))
+        .contentShape(RoundedRectangle(cornerRadius: sz(7)))
         .onTapGesture(perform: onOpen)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isButton)
@@ -297,7 +302,7 @@ struct PlusButton: View {
     var body: some View {
         Button(action: action) {
             Icon(.plus, size: 14)
-                .frame(width: 36, height: 24)
+                .frame(width: sz(36), height: sz(24))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -315,7 +320,7 @@ struct ProjectTile: View {
         let tint = Tint(project.color)
         VStack(alignment: .leading, spacing: 0) {
             Text(project.name).caps(12).lineLimit(2).minimumScaleFactor(0.85)
-                .padding(EdgeInsets(top: 14, leading: 14, bottom: 0, trailing: 10))
+                .padding(EdgeInsets(top: sz(14), leading: sz(14), bottom: 0, trailing: sz(10)))
             Spacer(minLength: 0)
             TileBar(leading: 14, trailing: 2) {
                 Text(count == 1 ? "1 TASK" : "\(count) TASKS").caps(10)
@@ -325,10 +330,10 @@ struct ProjectTile: View {
         }
         .foregroundStyle(tint.onFill)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 84)
+        .frame(height: sz(84))
         .background(tint.fill)
-        .clipShape(RoundedRectangle(cornerRadius: 7))
-        .contentShape(RoundedRectangle(cornerRadius: 7))
+        .clipShape(RoundedRectangle(cornerRadius: sz(7)))
+        .contentShape(RoundedRectangle(cornerRadius: sz(7)))
         .onTapGesture(perform: onOpen)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isButton)
@@ -341,12 +346,12 @@ struct FirstRunTile: View {
     let onAdd: () -> Void
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: sz(10)) {
             Button(action: onAdd) {
-                VStack(spacing: 12) {
+                VStack(spacing: sz(12)) {
                     Icon(.plus, size: 18)
                         .foregroundStyle(Theme.onAccent)
-                        .frame(width: 44, height: 44)
+                        .frame(width: sz(44), height: sz(44))
                         .background(Theme.accent, in: Circle())
                     Text("ADD YOUR FIRST PROJECT").caps(12, spacing: 0.24).foregroundStyle(Theme.accent)
                     Text("A client, a goal, or anything you’re juggling.")
@@ -354,22 +359,22 @@ struct FirstRunTile: View {
                         .foregroundStyle(Theme.inkLight)
                 }
                 .frame(maxWidth: .infinity)
-                .frame(height: 178)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 7))
-                .overlay(RoundedRectangle(cornerRadius: 7).stroke(Theme.accent.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+                .frame(height: sz(178))
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: sz(7)))
+                .overlay(RoundedRectangle(cornerRadius: sz(7)).stroke(Theme.accent.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
             }
             .buttonStyle(.plain)
 
-            HStack(spacing: 10) {
+            HStack(spacing: sz(10)) {
                 ForEach(0..<2, id: \.self) { _ in
-                    RoundedRectangle(cornerRadius: 7)
+                    RoundedRectangle(cornerRadius: sz(7))
                         .stroke(Theme.accent.opacity(0.22), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                        .frame(height: 84)
+                        .frame(height: sz(84))
                 }
             }
             .opacity(0.5)
         }
-        .padding(.trailing, 13)
+        .padding(.trailing, sz(13))
     }
 }
 #endif

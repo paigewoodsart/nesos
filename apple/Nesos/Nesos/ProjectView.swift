@@ -88,7 +88,7 @@ struct ProjectView: View {
             ProjectEditCard(project: project) { _ in
                 withAnimation(.easeOut(duration: 0.2)) { editingProject = false }
             }
-            .padding(.trailing, 13)
+            .padding(.trailing, sz(13))
         }
 
         if !notesFocused {
@@ -104,17 +104,17 @@ struct ProjectView: View {
                 TaskEditCard(mode: .new, projectId: projectId, defaultDue: nil) {
                     withAnimation(.easeOut(duration: 0.2)) { adding = false }
                 }
-                .padding(.trailing, 13)
+                .padding(.trailing, sz(13))
             }
 
             BarScroll {
-                LazyVStack(spacing: 6) {
+                LazyVStack(spacing: sz(6)) {
                     if tasks.isEmpty && !adding {
                         Text("No tasks yet. Tap ADD to start.")
                             .font(NFont.inter(13))
                             .foregroundStyle(Theme.inkLight)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 12)
+                            .padding(.vertical, sz(12))
                     }
                     ForEach(tasks) { task in
                         if editingId == task.id {
@@ -134,7 +134,7 @@ struct ProjectView: View {
                         }
                     }
                 }
-                .padding(.bottom, 22)
+                .padding(.bottom, sz(22))
             }
             .scrollFade()
             .frame(maxHeight: .infinity)
@@ -142,7 +142,7 @@ struct ProjectView: View {
 
         if !keyboardUp || notesFocused {
             notesCard(tint)
-                .padding(.top, notesFocused ? 0 : -13)
+                .padding(.top, sz(notesFocused ? 0 : -13))
         }
 
         if notesFocused {
@@ -151,20 +151,20 @@ struct ProjectView: View {
 
         if !keyboardUp {
             filesBar(tint)
-                .padding(.top, -6)
+                .padding(.top, sz(-6))
 
             Button { path.append(.archive(projectId)) } label: {
-                HStack(spacing: 7) {
+                HStack(spacing: sz(7)) {
                     Icon(.archive, size: 13)
                     Text(archiveLabel).caps(9, spacing: 0.24)
                 }
                 .foregroundStyle(Theme.inkSoft)
-                .frame(width: 168, height: 36)
+                .frame(width: sz(168), height: sz(36))
                 .frosted()
             }
             .buttonStyle(.plain)
             .frame(maxWidth: .infinity)
-            .padding(.top, 2)
+            .padding(.top, sz(2))
         }
     }
 
@@ -176,10 +176,10 @@ struct ProjectView: View {
         let openCount = store.openCount(projectId)
         let overdue = store.overdueCount(projectId)
         return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: sz(4)) {
                 HStack {
                     Text(project.name).caps(16, spacing: 0.24).lineLimit(1).minimumScaleFactor(0.7)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: sz(8))
                     if !open {
                         timerCapsule("TIMER", icon: .play, solid: false, tint: tint) {
                             withAnimation(.easeOut(duration: 0.2)) { timerOpen = true }
@@ -188,20 +188,20 @@ struct ProjectView: View {
                         Button {
                             withAnimation(.easeOut(duration: 0.2)) { timerOpen = false }
                         } label: {
-                            HStack(spacing: 6) {
+                            HStack(spacing: sz(6)) {
                                 Text("CLOSE").caps(10)
                                 Icon(.close, size: 11)
                             }
-                            .frame(height: 30)
+                            .frame(height: sz(30))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }
                 }
-                .frame(height: 30)
+                .frame(height: sz(30))
 
                 if open {
-                    HStack(alignment: .center, spacing: 6) {
+                    HStack(alignment: .center, spacing: sz(6)) {
                         if running {
                             TimelineView(.periodic(from: .now, by: 1)) { context in
                                 Text(TimerStore.format(timers.elapsed(projectId, now: context.date)))
@@ -213,17 +213,17 @@ struct ProjectView: View {
                                 .font(NFont.playfair(32))
                                 .monospacedDigit()
                         }
-                        Spacer(minLength: 8)
+                        Spacer(minLength: sz(8))
                         timerControls(tint: tint, active: active, running: running)
                     }
-                    .frame(height: 40)
+                    .frame(height: sz(40))
                 }
             }
-            .padding(EdgeInsets(top: 12, leading: 16, bottom: 0, trailing: 12))
+            .padding(EdgeInsets(top: sz(12), leading: sz(16), bottom: 0, trailing: sz(12)))
             Spacer(minLength: 0)
             TileBar(height: 28, leading: 16, trailing: 6) {
                 if running, let since = timers.runningSince(projectId) {
-                    Circle().fill(tint.onFill).frame(width: 7, height: 7)
+                    Circle().fill(tint.onFill).frame(width: sz(7), height: sz(7))
                     Text("RUNNING SINCE \(since.formatted(date: .omitted, time: .shortened))").caps(10).lineLimit(1)
                 } else if active {
                     Text("STOPPED · SAVE IT OR DELETE IT").caps(10).lineLimit(1)
@@ -239,7 +239,7 @@ struct ProjectView: View {
                     }
                 } label: {
                     Icon(editingProject ? .close : .pencil, size: 14)
-                        .frame(width: 32, height: 28)
+                        .frame(width: sz(32), height: sz(28))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -247,9 +247,9 @@ struct ProjectView: View {
             }
         }
         .foregroundStyle(tint.onFill)
-        .frame(height: open ? 132 : 96)
+        .frame(height: sz(open ? 132 : 96))
         .background(tint.fill)
-        .clipShape(RoundedRectangle(cornerRadius: 7))
+        .clipShape(RoundedRectangle(cornerRadius: sz(7)))
     }
 
     @ViewBuilder private func timerControls(tint: Tint, active: Bool, running: Bool) -> some View {
@@ -294,20 +294,20 @@ struct ProjectView: View {
 
     private func timerCapsule(_ title: String, icon: NIcon?, solid: Bool, tint: Tint, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 6) {
+            HStack(spacing: sz(6)) {
                 if let icon { Icon(icon, size: 10) }
                 Text(title).caps(10)
             }
             .foregroundStyle(solid ? tint.deep : tint.onFill)
-            .padding(.horizontal, 12)
-            .frame(height: 30)
+            .padding(.horizontal, sz(12))
+            .frame(height: sz(30))
             .background(solid ? Color.white : Color.white.opacity(0.25), in: Capsule())
         }
         .buttonStyle(.plain)
     }
 
     private func sessionNoteField(_ tint: Tint) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: sz(10)) {
             Text("SESSION NAME").caps(10).foregroundStyle(tint.label)
             TextField("", text: $sessionNote, prompt: Text("What are you working on?").foregroundStyle(Theme.inkLight.opacity(0.8)))
                 .font(NFont.inter(13))
@@ -316,10 +316,10 @@ struct ProjectView: View {
                 .focused($sessionFocused)
                 .submitLabel(.done)
         }
-        .padding(.horizontal, 12)
-        .frame(height: 44)
+        .padding(.horizontal, sz(12))
+        .frame(height: sz(44))
         .card()
-        .padding(.trailing, 13)
+        .padding(.trailing, sz(13))
     }
 
     private func summary(open: Int, overdue: Int) -> String {
@@ -345,14 +345,14 @@ struct ProjectView: View {
                         flushNotes()
                     } label: {
                         Text("DONE").caps(10).foregroundStyle(tint.label)
-                            .frame(height: 26)
+                            .frame(height: sz(26))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 12)
-            .frame(height: 26)
+            .padding(.horizontal, sz(12))
+            .frame(height: sz(26))
             .background(tint.opacity(0.18))
 
             TextEditor(text: $notes)
@@ -360,22 +360,22 @@ struct ProjectView: View {
                 .foregroundStyle(Theme.ink)
                 .scrollContentBackground(.hidden)
                 .focused($notesFocused)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 2)
+                .padding(.horizontal, sz(8))
+                .padding(.vertical, sz(2))
                 .overlay(alignment: .topLeading) {
                     if notes.isEmpty && !notesFocused {
                         Text("Tap to add notes")
                             .font(NFont.inter(13))
                             .foregroundStyle(Theme.inkLight.opacity(0.8))
-                            .padding(EdgeInsets(top: 10, leading: 13, bottom: 0, trailing: 0))
+                            .padding(EdgeInsets(top: sz(10), leading: sz(13), bottom: 0, trailing: 0))
                             .allowsHitTesting(false)
                     }
                 }
         }
-        .frame(height: notesFocused ? 220 : 132)
+        .frame(height: sz(notesFocused ? 220 : 132))
         .card()
-        .clipShape(RoundedRectangle(cornerRadius: 7))
-        .padding(.trailing, 13)
+        .clipShape(RoundedRectangle(cornerRadius: sz(7)))
+        .padding(.trailing, sz(13))
         .onChange(of: notes) { _, _ in
             guard notesLoaded else { return }
             saveTask?.cancel()
@@ -403,7 +403,7 @@ struct ProjectView: View {
                 showAttachChoice = true
             }
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: sz(10)) {
                 Text("FILES").caps(10)
                 Text(filesLabel).font(NFont.inter(11)).opacity(0.9)
                 Spacer(minLength: 0)
@@ -415,13 +415,13 @@ struct ProjectView: View {
                 }
             }
             .foregroundStyle(tint.onFill)
-            .padding(.horizontal, 12)
-            .frame(height: 40)
-            .background(tint.fill, in: RoundedRectangle(cornerRadius: 7))
+            .padding(.horizontal, sz(12))
+            .frame(height: sz(40))
+            .background(tint.fill, in: RoundedRectangle(cornerRadius: sz(7)))
         }
         .buttonStyle(.plain)
         .disabled(uploading)
-        .padding(.trailing, 13)
+        .padding(.trailing, sz(13))
     }
 
     private var filesLabel: String {
@@ -493,13 +493,13 @@ struct ArchiveView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text(project?.name ?? "").caps(16, spacing: 0.24).lineLimit(1).minimumScaleFactor(0.7)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: sz(8))
                     Text("ARCHIVE").caps(10)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
+                        .padding(.horizontal, sz(10))
+                        .padding(.vertical, sz(6))
                         .background(Color.white.opacity(0.25), in: Capsule())
                 }
-                .padding(EdgeInsets(top: 16, leading: 16, bottom: 0, trailing: 12))
+                .padding(EdgeInsets(top: sz(16), leading: sz(16), bottom: 0, trailing: sz(12)))
                 Spacer(minLength: 0)
                 TileBar(height: 28, leading: 16, trailing: 12) {
                     Text("\(items.count) DONE · \(store.openCount(projectId)) STILL OPEN").caps(10).lineLimit(1)
@@ -507,11 +507,11 @@ struct ArchiveView: View {
                 }
             }
             .foregroundStyle(tint.onFill)
-            .frame(height: 96)
+            .frame(height: sz(96))
             .background(tint.fill)
-            .clipShape(RoundedRectangle(cornerRadius: 7))
+            .clipShape(RoundedRectangle(cornerRadius: sz(7)))
 
-            HStack(spacing: 8) {
+            HStack(spacing: sz(8)) {
                 Icon(.search, size: 15).foregroundStyle(Theme.inkLight)
                 TextField("", text: $query, prompt: Text("Search \(project?.name ?? "the") archive").foregroundStyle(Theme.inkLight.opacity(0.8)))
                     .font(NFont.inter(13))
@@ -519,29 +519,29 @@ struct ArchiveView: View {
                     .textFieldStyle(.plain)
                     .autocorrectionDisabled()
             }
-            .padding(.horizontal, 12)
-            .frame(height: 40)
+            .padding(.horizontal, sz(12))
+            .frame(height: sz(40))
             .card()
-            .padding(.trailing, 13)
+            .padding(.trailing, sz(13))
 
             BarScroll {
-                LazyVStack(alignment: .leading, spacing: 6) {
+                LazyVStack(alignment: .leading, spacing: sz(6)) {
                     if loaded && groups.isEmpty {
                         Text(query.isEmpty ? "Nothing archived yet. Finished tasks land here after a day." : "No matches.")
                             .font(NFont.inter(13))
                             .foregroundStyle(Theme.inkLight)
-                            .padding(.vertical, 12)
+                            .padding(.vertical, sz(12))
                     }
                     ForEach(groups, id: \.title) { group in
                         Text(group.title).caps(10, spacing: 0.24)
                             .foregroundStyle(Theme.inkSoft)
-                            .padding(EdgeInsets(top: 6, leading: 2, bottom: 2, trailing: 0))
+                            .padding(EdgeInsets(top: sz(6), leading: sz(2), bottom: sz(2), trailing: 0))
                         ForEach(group.tasks) { task in
                             row(task, tint: tint)
                         }
                     }
                 }
-                .padding(.bottom, 22)
+                .padding(.bottom, sz(22))
             }
             .scrollFade()
             .frame(maxHeight: .infinity)
@@ -554,9 +554,9 @@ struct ArchiveView: View {
     }
 
     private func row(_ task: ProjectTask, tint: Tint) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: sz(10)) {
             CheckCircle(done: true, tint: tint)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: sz(2)) {
                 Text(task.text).font(NFont.inter(13)).foregroundStyle(Theme.inkSoft).lineLimit(1)
                 Text("DONE \(Self.format(Self.date(task), "MMM d"))").caps(9).foregroundStyle(Theme.inkLight)
             }
@@ -570,14 +570,14 @@ struct ArchiveView: View {
             } label: {
                 Icon(.restore, size: 14)
                     .foregroundStyle(tint.label)
-                    .frame(width: 32, height: 32)
+                    .frame(width: sz(32), height: sz(32))
                     .background(tint.opacity(0.15), in: Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Restore task")
         }
-        .padding(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 8))
-        .frame(height: 52)
+        .padding(EdgeInsets(top: 0, leading: sz(12), bottom: 0, trailing: sz(8)))
+        .frame(height: sz(52))
         .card(0.45, borderOpacity: 0.75)
     }
 
