@@ -152,7 +152,7 @@ struct HomeView: View {
                                 path.append(.project(project.id, adding: true))
                             }
                             // Press and hold to lift a tile, then drag it to
-                            // a new spot. The phone remembers the order.
+                            // a new spot. The order is saved to the account.
                             .onDrag {
                                 dragging = project.id
                                 return NSItemProvider(object: project.id as NSString)

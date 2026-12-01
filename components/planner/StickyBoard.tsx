@@ -438,6 +438,15 @@ function loadClientOrder(): string[] {
 function saveClientOrder(order: string[]) {
   localStorage.setItem("client-order", JSON.stringify(order));
 }
+// The order is also saved on the account, so the website and the apps match.
+// The copy in this browser is what shows first, before the account answers.
+function saveClientOrderToAccount(order: string[]) {
+  return fetch("/api/db/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ projectOrder: order }),
+  }).catch(() => {});
+}
 
 // ── Board layout (tile-based) ────────────────────────────────────
 
@@ -1024,6 +1033,44 @@ export function StickyBoard({
   const [timerLogLabel, setTimerLogLabel] = useState("");
   const [systemConfig, setSystemConfig] = useState<Record<SystemKey, SystemConfig>>(() => loadSystemConfig());
   const [clientOrder, setClientOrder] = useState<string[]>(() => loadClientOrder());
+  // Counts the times the order was changed here, so an answer from the
+  // account that was asked for before a change never undoes that change.
+  const orderEdits = useRef(0);
+  useEffect(() => {
+    let cancelled = false;
+    let lastPull = 0;
+    const pull = () => {
+      if (Date.now() - lastPull < 5000) return;
+      lastPull = Date.now();
+      const editsAtStart = orderEdits.current;
+      // Signed out, this 401s and is ignored.
+      fetch("/api/db/settings")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((s: { projectOrder?: unknown } | null) => {
+          if (cancelled || !s || orderEdits.current !== editsAtStart) return;
+          if (Array.isArray(s.projectOrder)) {
+            const fromAccount = s.projectOrder.filter((id): id is string => typeof id === "string");
+            setClientOrder(fromAccount);
+            saveClientOrder(fromAccount);
+          } else {
+            // Nothing saved on the account yet: this browser's order becomes the account's.
+            const here = loadClientOrder();
+            if (here.length) saveClientOrderToAccount(here);
+          }
+        })
+        .catch(() => {});
+    };
+    pull();
+    // Coming back to the window picks up an order changed on another device.
+    const onVisible = () => { if (document.visibilityState === "visible") pull(); };
+    window.addEventListener("focus", pull);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", pull);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
   const [layout, setLayout] = useState<Record<ColKey, TileKey[]>>(() => loadLayout());
@@ -1393,8 +1440,12 @@ export function StickyBoard({
                       const newOrder = ordered.map((x) => x.id);
                       newOrder.splice(fromIdx, 1);
                       newOrder.splice(i, 0, dragId);
+                      orderEdits.current += 1;
                       setClientOrder(newOrder);
                       saveClientOrder(newOrder);
+                      // Counted again when the save lands, so an answer asked for
+                      // while it was on its way is not trusted either.
+                      saveClientOrderToAccount(newOrder).finally(() => { orderEdits.current += 1; });
                       setDragId(null); setDropIndex(null);
                     }}
                     onDragEnd={(e) => { e.stopPropagation(); setDragId(null); setDropIndex(null); }}

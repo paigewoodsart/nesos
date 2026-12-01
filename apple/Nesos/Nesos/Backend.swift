@@ -108,6 +108,7 @@ final class LocalBackend: Backend {
         if let flag = settings.staticBackground { store.settings.staticBackground = flag }
         if let personal = settings.personalColor { store.settings.personalColor = personal }
         if let name = settings.displayName { store.settings.displayName = name }
+        if let order = settings.projectOrder { store.settings.projectOrder = order }
         persist()
     }
 

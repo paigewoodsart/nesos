@@ -390,4 +390,26 @@ The website's three and two column layouts are still live. They serve small brow
 
 Status: builds cleanly for iOS and Mac. Not yet seen on a real iPad.
 
-Still open: project order is saved per device (phone app on the device, website in the browser). Offered: save it to the account so every device matches.
+Project order: now saved to the account. See the next part.
+
+## Project order is saved to the account (built Dec 1, 2026)
+
+Paige asked for this after her iPad showed her projects in a different order than her Mac. Before, the website kept the order in the browser (`client-order`) and the phone app kept it on the device, so no two places matched.
+
+How it works:
+- One list of project ids on the account: `user_settings.project_order` (jsonb). Read and written through `/api/db/settings` as `projectOrder`. `null` means no order has been saved yet.
+- Every device still keeps its own copy (browser storage, or the device in the app). That copy shows first, then the account's order replaces it when the account answers.
+- Dragging a project saves the new order to the account. The phone and iPad app wait until the drag settles and save once.
+- The first device opened after this update, if the account has no order yet, gives its order to the account.
+- Other devices pick up a change when they next load: the app each time it comes to the front or is pulled down to refresh, the website and Mac app when the window is clicked back into.
+- Projects that are not in the saved list (new ones) go at the end.
+- Guest mode keeps its order on the device only, as before.
+
+Where it lives:
+- Supabase: `supabase-sql/save-project-order.sql` adds the column. Run it before the website change goes live. Until it is run, nothing breaks. The order just stays per device.
+- Website: `app/api/db/settings/route.ts`, `components/planner/StickyBoard.tsx` (`saveClientOrderToAccount`, `orderEdits`).
+- App: `AppStore.swift` (`saveOrderToAccount`, `adoptAccountOrder`), `Models.swift` (`AppearanceSettings.projectOrder`), `Backend.swift`.
+
+Build number is 4 for this change.
+
+Checked by Claude: the website against a stand-in account (first device seeds, drag saves, second device adopts, change shows on refocus, brand new device gets the order). Not yet checked: the real database column, and the app on a device.
