@@ -28,6 +28,9 @@ interface WeekNavProps {
   onCustomColorChange?: (hex: string) => void;
   staticBackground?: boolean;
   onStaticBackgroundChange?: (v: boolean) => void;
+  /** Narrower boards: a button that opens the panels that lost their column. */
+  showPanelsButton?: boolean;
+  onTogglePanels?: () => void;
 }
 
 function UserMenu({ session, theme, onThemeChange, onApplyNeutralColors, customColor, onCustomColorChange, staticBackground, onStaticBackgroundChange }: {
@@ -228,7 +231,7 @@ function NesosPhonetic() {
   );
 }
 
-export function WeekNav({ weekId, view, onViewChange, activeDate, onDayChange, onToggleArchive, onOpenHandbook, onOpenExport, theme = "original", onThemeChange, onApplyNeutralColors, customColor, onCustomColorChange, staticBackground, onStaticBackgroundChange }: WeekNavProps) {
+export function WeekNav({ weekId, view, onViewChange, activeDate, onDayChange, onToggleArchive, onOpenHandbook, onOpenExport, theme = "original", onThemeChange, onApplyNeutralColors, customColor, onCustomColorChange, staticBackground, onStaticBackgroundChange, showPanelsButton = false, onTogglePanels }: WeekNavProps) {
   const router = useRouter();
   const { data: session } = useSession();
   const isCurrentWeek = weekId === getWeekId(new Date());
@@ -270,6 +273,21 @@ export function WeekNav({ weekId, view, onViewChange, activeDate, onDayChange, o
 
       {/* Left: logo + title */}
       <div className="flex items-center gap-3">
+        {showPanelsButton && (
+          <button
+            type="button"
+            onClick={onTogglePanels}
+            title="Calendar and more"
+            aria-label="Calendar and more"
+            className="flex items-center justify-center w-11 h-11 -ml-2 rounded-full border transition-colors hover:bg-white/60"
+            style={{ borderColor: "rgba(255,255,255,0.85)", backgroundColor: "rgba(255,255,255,0.45)", color: "var(--color-paper-rust)" }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M9 4v16" />
+            </svg>
+          </button>
+        )}
         <img src="/nesos-icon.webp" alt="Nesos" className="h-8 w-8 object-contain" />
         <div className="flex flex-col leading-none">
           <h1

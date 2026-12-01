@@ -5,7 +5,8 @@ import { SessionProvider, useSession } from "next-auth/react";
 import { useWeekStore } from "@/hooks/useWeekStore";
 import { useClientStore } from "@/hooks/useClientStore";
 import { useCalendarEvents } from "@/hooks/useCalendarEvents";
-import { useIsMobile } from "@/hooks/useIsMobile";
+import { useIsMobile, useIsNesosApp } from "@/hooks/useIsMobile";
+import { useBoardColumns } from "@/hooks/useBoardColumns";
 import { getWeekId } from "@/lib/dates";
 import { WeekNav } from "./WeekNav";
 import { WeekGrid } from "./WeekGrid";
@@ -54,6 +55,9 @@ function PlannerInner({ weekId: initialWeekId }: PlannerViewProps) {
     });
   }, [theme, clientStore]);
   const isMobile = useIsMobile();
+  const inApp = useIsNesosApp();
+  const boardColumns = useBoardColumns();
+  const [sidePanelsOpen, setSidePanelsOpen] = useState(false);
 
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [openSession, setOpenSession] = useState<ClientSession | null>(null);
@@ -182,15 +186,18 @@ function PlannerInner({ weekId: initialWeekId }: PlannerViewProps) {
       className={`flex flex-col h-screen overflow-hidden ${getBoardClassName(theme, staticBackground)} board-grid`}
       style={getBoardStyle(theme, customColor)}
     >
-      {/* Beta bar - desktop only, pinned to bottom */}
-      <div
-        className="fixed bottom-0 left-0 right-0 z-20 py-1.5 px-4 text-center text-[11px] tracking-wide border-t border-paper-line/30"
-        style={{ fontFamily: "var(--font-body)", color: "var(--color-paper-rust)", backgroundColor: "rgba(249,248,246,0.9)", backdropFilter: "blur(8px)" }}
-      >
-        This resource is still in beta - please email{" "}
-        <a href="mailto:nesosplanner@gmail.com" className="underline underline-offset-2">nesosplanner@gmail.com</a>
-        {" "}to submit feedback
-      </div>
+      {/* Beta bar - desktop browsers only, pinned to bottom. Not shown in the
+          Mac and iPad app: App Store apps can't describe themselves as beta. */}
+      {!inApp && (
+        <div
+          className="fixed bottom-0 left-0 right-0 z-20 py-1.5 px-4 text-center text-[11px] tracking-wide border-t border-paper-line/30"
+          style={{ fontFamily: "var(--font-body)", color: "var(--color-paper-rust)", backgroundColor: "rgba(249,248,246,0.9)", backdropFilter: "blur(8px)" }}
+        >
+          This resource is still in beta - please email{" "}
+          <a href="mailto:nesosplanner@gmail.com" className="underline underline-offset-2">nesosplanner@gmail.com</a>
+          {" "}to submit feedback
+        </div>
+      )}
       <WeekNav
         weekId={activeWeekId}
         view={view}
@@ -207,6 +214,8 @@ function PlannerInner({ weekId: initialWeekId }: PlannerViewProps) {
         onCustomColorChange={setCustomColor}
         staticBackground={staticBackground}
         onStaticBackgroundChange={setStaticBackground}
+        showPanelsButton={view === "board" && boardColumns < 4}
+        onTogglePanels={() => setSidePanelsOpen((open) => !open)}
       />
 
       <div className="flex flex-1 min-h-0">
@@ -246,6 +255,9 @@ function PlannerInner({ weekId: initialWeekId }: PlannerViewProps) {
             onBrainDumpChange={store.updateBrainDump}
             theme={theme}
             colorResetKey={colorResetKey}
+            columns={boardColumns}
+            sidePanelsOpen={sidePanelsOpen}
+            onCloseSidePanels={() => setSidePanelsOpen(false)}
           />
         )}
 

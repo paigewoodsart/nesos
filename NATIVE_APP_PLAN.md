@@ -350,3 +350,24 @@ What the look-first check showed (Nov 19):
 - Dragging project tiles and panels did nothing in the Mac app. The planner's drag code never put data on the drag, which Chrome allows and Safari's engine (the Mac and iPad app) does not.
 - Fix is in the website: `components/planner/StickyBoard.tsx` sets a private data type (`application/x-nesos-drag`) when a drag starts. No app build needed.
 - Paige confirmed it works after publishing.
+
+## iPad: one planner, four screen sizes (built Dec 1, 2026)
+
+Storyboard: the row "iPad: one planner, four screen sizes" on the Nesos storyboard. Paige approved it as drawn.
+
+Why: the app forces the website's desktop planner on iPad, and its three side columns are 300px each. Under 1280px the open project was squeezed, and an upright iPad (834) did not fit at all.
+
+The rule, by width of the planner:
+- 1280 and wider: four columns, as before.
+- 1000 to 1279: three columns. The left panel column (Calendar, the daily quote) opens from a round button in the header. Add Project moves to the top of the project list.
+- 600 to 999: two columns. Overdue, Today and This Week become three buttons with counts; tapping one opens that list in the main column.
+- Under 600 (iPad split screen): the app shows the native phone layout. The planner stays loaded underneath.
+
+Where it lives:
+- Website: `hooks/useBoardColumns.ts` (the widths), `components/planner/StickyBoard.tsx` (the layouts and the drawer), `WeekNav.tsx` (the header button), `PlannerView.tsx` (wiring).
+- App: `ContentView.swift` (`phoneLayoutBelow`, `isNarrowPad`).
+- This applies in browsers too: a laptop window under 1280px now gets three columns instead of a squeezed four.
+
+Also in this change: the "still in beta" bar is hidden inside the Mac and iPad app (`useIsNesosApp`), because App Store apps cannot call themselves beta. Browsers still show it.
+
+Checked by Claude at 1366, 1194, 1024, 834 and 744 wide with sample data. Not yet checked: a real iPad, and the Week and Month calendar views at narrow widths.

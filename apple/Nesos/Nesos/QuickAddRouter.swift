@@ -15,4 +15,7 @@ final class QuickAddRouter {
     private(set) var reloadCount = 0
 
     func didSave() { reloadCount += 1 }
+
+    /// View menu, Reload Planner: fetch the latest planner from the website.
+    func reload() { reloadCount += 1 }
 }

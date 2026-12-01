@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 
 // Set only by the Nesos Mac/iPad app (via /api/auth/mobile-session?desktop=1
 // or cookie injection). Forces the desktop layout regardless of width.
@@ -23,4 +23,11 @@ export function useIsMobile(): boolean {
   }, []);
 
   return isMobile;
+}
+
+const neverChanges = () => () => {};
+
+/** True inside the Nesos Mac and iPad app, which shows this site in its own window. */
+export function useIsNesosApp(): boolean {
+  return useSyncExternalStore(neverChanges, isForcedDesktop, () => false);
 }
