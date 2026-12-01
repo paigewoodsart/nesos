@@ -44,8 +44,12 @@ struct NesosApp: App {
                     .keyboardShortcut("n", modifiers: [.command, .shift])
                     .disabled(!auth.isSignedIn)
             }
-            // View menu: planner size on Mac and iPad, like zoom in a browser.
+            // View menu: reload, and planner size on Mac and iPad, like a browser.
             CommandGroup(after: .toolbar) {
+                Button("Reload Planner") { router.reload() }
+                    .keyboardShortcut("r")
+                    .disabled(!auth.isSignedIn)
+                Divider()
                 Button("Zoom In") {
                     plannerZoom = PlannerZoom.next(from: plannerZoom, direction: 1)
                 }
