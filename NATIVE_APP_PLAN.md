@@ -371,3 +371,45 @@ Where it lives:
 Also in this change: the "still in beta" bar is hidden inside the Mac and iPad app (`useIsNesosApp`), because App Store apps cannot call themselves beta. Browsers still show it.
 
 Checked by Claude at 1366, 1194, 1024, 834 and 744 wide with sample data. Not yet checked: a real iPad, and the Week and Month calendar views at narrow widths.
+
+## iPad uses the phone layout, with larger blocks (built Dec 1, 2026)
+
+This replaces the "one planner, four screen sizes" idea above for iPad. After trying the web planner on her iPad, Paige chose the native phone layout instead: "use the phone layout and functions for the ipad version, just larger blocks." Four project tiles across when sideways.
+
+Storyboard: the row "iPad, new direction: your phone layout with larger blocks".
+
+How it works:
+- Every design size and font in the phone screens goes through `sz(...)` (in `Theme.swift`). `UIScale.shared.value` is 1 on iPhone and Mac.
+- On iPad, `UIScale.fit(to:)` picks the scale from the window: about 1.5 upright and 1.35 sideways on an 11-inch iPad, down to 1 in a narrow split screen. `ContentView` measures the window (ignoring the keyboard) and calls it.
+- Home shows 2, 3 or 4 project tiles across, from `UIScale.shared.projectColumns`.
+- Sizes passed to our own components (Icon, TileBar, TaskRow, CircleIconButton, caps, NFont) are design values; the component scales inside. Do not wrap those call sites in `sz`.
+- iPad no longer shows the website planner, so it has no Calendar panel or Week and Month views. Mac still does.
+- The File and View menu commands (New Task, Reload Planner, zoom) are Mac only now.
+
+The website's three and two column layouts are still live. They serve small browser windows and the Mac app.
+
+Status: builds cleanly for iOS and Mac. Not yet seen on a real iPad.
+
+Project order: now saved to the account. See the next part.
+
+## Project order is saved to the account (built Dec 1, 2026)
+
+Paige asked for this after her iPad showed her projects in a different order than her Mac. Before, the website kept the order in the browser (`client-order`) and the phone app kept it on the device, so no two places matched.
+
+How it works:
+- One list of project ids on the account: `user_settings.project_order` (jsonb). Read and written through `/api/db/settings` as `projectOrder`. `null` means no order has been saved yet.
+- Every device still keeps its own copy (browser storage, or the device in the app). That copy shows first, then the account's order replaces it when the account answers.
+- Dragging a project saves the new order to the account. The phone and iPad app wait until the drag settles and save once.
+- The first device opened after this update, if the account has no order yet, gives its order to the account.
+- Other devices pick up a change when they next load: the app each time it comes to the front or is pulled down to refresh, the website and Mac app when the window is clicked back into.
+- Projects that are not in the saved list (new ones) go at the end.
+- Guest mode keeps its order on the device only, as before.
+
+Where it lives:
+- Supabase: `supabase-sql/save-project-order.sql` adds the column. Run it before the website change goes live. Until it is run, nothing breaks. The order just stays per device.
+- Website: `app/api/db/settings/route.ts`, `components/planner/StickyBoard.tsx` (`saveClientOrderToAccount`, `orderEdits`).
+- App: `AppStore.swift` (`saveOrderToAccount`, `adoptAccountOrder`), `Models.swift` (`AppearanceSettings.projectOrder`), `Backend.swift`.
+
+Build number is 4 for this change.
+
+Checked by Claude: the website against a stand-in account (first device seeds, drag saves, second device adopts, change shows on refocus, brand new device gets the order). Not yet checked: the real database column, and the app on a device.

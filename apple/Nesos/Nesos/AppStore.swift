@@ -42,6 +42,7 @@ final class AppStore {
     func load() async {
         guard let backend else { return }
         displayName = UserDefaults.standard.string(forKey: nameKey) ?? ""
+        let orderEditsAtStart = orderEdits
         await run {
             async let projectList = backend.projects()
             async let taskList = backend.openTasks()
@@ -51,7 +52,13 @@ final class AppStore {
             self.loaded = true
             await self.sweepFinishedTasks()
         }
-        if let settings = try? await backend.settings() { applyRemote(settings) }
+        if let settings = try? await backend.settings() {
+            applyRemote(settings)
+            // An order changed here while this was loading stays as it is.
+            if orderEdits == orderEditsAtStart, orderPush == nil {
+                adoptAccountOrder(settings.projectOrder)
+            }
+        }
     }
 
     func reset() {
@@ -172,7 +179,13 @@ final class AppStore {
         return ok
     }
 
-    // MARK: Project order (kept on this phone only)
+    // MARK: Project order (saved to the account, so every device matches)
+    //
+    // The order is kept on the device too. That copy shows first, before the
+    // account answers, and it is all there is in guest mode.
+
+    @ObservationIgnored private var orderEdits = 0
+    @ObservationIgnored private var orderPush: Task<Void, Never>?
 
     private var orderKey: String {
         "nesos-project-order-" + (auth.isGuest ? "guest" : (auth.email ?? "account"))
@@ -197,7 +210,38 @@ final class AppStore {
               let to = projects.firstIndex(where: { $0.id == targetId }) else { return }
         let moved = projects.remove(at: from)
         projects.insert(moved, at: to)
-        UserDefaults.standard.set(projects.map(\.id), forKey: orderKey)
+        let ids = projects.map(\.id)
+        UserDefaults.standard.set(ids, forKey: orderKey)
+        orderEdits += 1
+        saveOrderToAccount(ids)
+    }
+
+    /// A drag passes over several tiles and moves the project each time, so
+    /// this waits for the drag to settle and saves the order once.
+    private func saveOrderToAccount(_ ids: [String]) {
+        orderPush?.cancel()
+        orderPush = Task {
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled else { return }
+            if let backend { try? await backend.save(AppearanceSettings(projectOrder: ids)) }
+            guard !Task.isCancelled else { return }
+            // Counted again, so an answer asked for during the save is not trusted.
+            orderEdits += 1
+            orderPush = nil
+        }
+    }
+
+    /// Takes the order saved on the account (changed on another device, say).
+    /// If the account has none yet, this device's order becomes the account's.
+    private func adoptAccountOrder(_ saved: [String]?) {
+        let here = UserDefaults.standard.stringArray(forKey: orderKey) ?? []
+        guard let saved else {
+            if !here.isEmpty { saveOrderToAccount(here) }
+            return
+        }
+        guard saved != here else { return }
+        UserDefaults.standard.set(saved, forKey: orderKey)
+        projects = inSavedOrder(projects.sorted { $0.createdAt < $1.createdAt })
     }
 
     // MARK: Projects

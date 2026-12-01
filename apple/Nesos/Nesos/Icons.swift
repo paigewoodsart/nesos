@@ -79,14 +79,16 @@ struct Icon: View {
     }
 
     var body: some View {
+        // `size` is a design size; `side` is how big it is drawn here.
+        let side = sz(size)
         Group {
             if icon.filled {
                 IconShape(icon: icon).fill(.foreground)
             } else {
-                IconShape(icon: icon).stroke(.foreground, style: StrokeStyle(lineWidth: icon.lineWidth * size / 24, lineCap: .round, lineJoin: .round))
+                IconShape(icon: icon).stroke(.foreground, style: StrokeStyle(lineWidth: icon.lineWidth * side / 24, lineCap: .round, lineJoin: .round))
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: side, height: side)
         .accessibilityHidden(true)
     }
 }

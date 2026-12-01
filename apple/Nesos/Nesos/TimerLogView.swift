@@ -30,13 +30,13 @@ struct TimerLogView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text(project?.name ?? "").caps(16, spacing: 0.24).lineLimit(1).minimumScaleFactor(0.7)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: sz(8))
                     Text("TIMER LOG").caps(10)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
+                        .padding(.horizontal, sz(10))
+                        .padding(.vertical, sz(6))
                         .background(Color.white.opacity(0.25), in: Capsule())
                 }
-                .padding(EdgeInsets(top: 16, leading: 16, bottom: 0, trailing: 12))
+                .padding(EdgeInsets(top: sz(16), leading: sz(16), bottom: 0, trailing: sz(12)))
                 Spacer(minLength: 0)
                 TileBar(height: 28, leading: 16, trailing: 12) {
                     Text(summary(total)).caps(10).lineLimit(1)
@@ -44,28 +44,28 @@ struct TimerLogView: View {
                 }
             }
             .foregroundStyle(tint.onFill)
-            .frame(height: 96)
+            .frame(height: sz(96))
             .background(tint.fill)
-            .clipShape(RoundedRectangle(cornerRadius: 7))
+            .clipShape(RoundedRectangle(cornerRadius: sz(7)))
 
             BarScroll {
-                LazyVStack(alignment: .leading, spacing: 6) {
+                LazyVStack(alignment: .leading, spacing: sz(6)) {
                     if loaded && sessions.isEmpty {
                         Text("No sessions yet. Start the timer, then save it when you stop.")
                             .font(NFont.inter(13))
                             .foregroundStyle(Theme.inkLight)
-                            .padding(.vertical, 12)
+                            .padding(.vertical, sz(12))
                     }
                     ForEach(groups, id: \.title) { group in
                         Text(group.title).caps(10, spacing: 0.24)
                             .foregroundStyle(Theme.inkSoft)
-                            .padding(EdgeInsets(top: 6, leading: 2, bottom: 2, trailing: 0))
+                            .padding(EdgeInsets(top: sz(6), leading: sz(2), bottom: sz(2), trailing: 0))
                         ForEach(group.sessions) { session in
                             row(session, tint: tint)
                         }
                     }
                 }
-                .padding(.bottom, 22)
+                .padding(.bottom, sz(22))
             }
             .scrollFade()
             .frame(maxHeight: .infinity)
@@ -99,9 +99,9 @@ struct TimerLogView: View {
 
     private func row(_ session: SessionLog, tint: Tint) -> some View {
         let when = Self.date(session)
-        return HStack(spacing: 10) {
+        return HStack(spacing: sz(10)) {
             DueChip(text: Self.format(when, "MMM d"), tint: tint)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: sz(2)) {
                 if renamingId == session.id {
                     TextField("", text: $draft, prompt: Text("Name this session").foregroundStyle(Theme.inkLight.opacity(0.8)))
                         .font(NFont.inter(13))
@@ -134,14 +134,14 @@ struct TimerLogView: View {
             Button { deleting = session } label: {
                 Icon(.close, size: 12)
                     .foregroundStyle(tint.label)
-                    .frame(width: 32, height: 32)
+                    .frame(width: sz(32), height: sz(32))
                     .background(tint.opacity(0.15), in: Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Delete session")
         }
-        .padding(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 8))
-        .frame(height: 52)
+        .padding(EdgeInsets(top: 0, leading: sz(12), bottom: 0, trailing: sz(8)))
+        .frame(height: sz(52))
         .card()
     }
 

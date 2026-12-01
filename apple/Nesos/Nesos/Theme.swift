@@ -245,6 +245,40 @@ struct Tint {
     func opacity(_ value: Double) -> Color { rgb.color.opacity(value) }
 }
 
+// MARK: - Scale
+
+/// How much larger than the phone storyboard the interface is drawn.
+/// 1 on iPhone and Mac. On iPad the same phone layout uses larger blocks.
+@Observable
+final class UIScale {
+    static let shared = UIScale()
+
+    /// Multiplier for every design size and font.
+    private(set) var value: CGFloat = 1
+    /// How many project tiles sit side by side on home.
+    private(set) var projectColumns = 2
+    /// Space at the left and right edges of a screen, as a design size.
+    private(set) var gutter: CGFloat = 20
+    /// True when the phone layout is filling an iPad.
+    private(set) var isPad = false
+
+    /// Call with the app window's size on iPad. The scale is the largest
+    /// that still leaves a phone's worth of room: about 1.5 upright and
+    /// 1.35 sideways on an 11-inch iPad, and 1 in a narrow split screen.
+    func fit(to size: CGSize) {
+        guard size.width > 0, size.height > 0 else { return }
+        let scale = min(1.5, max(1, min(size.width / 556, size.height / 585)))
+        let designWidth = size.width / scale
+        isPad = true
+        value = (scale * 100).rounded() / 100
+        projectColumns = designWidth >= 800 ? 4 : designWidth >= 640 ? 3 : 2
+        gutter = designWidth >= 500 ? 32 : 20
+    }
+}
+
+/// Scales a design size from the phone storyboard for this screen.
+func sz(_ value: CGFloat) -> CGFloat { value * UIScale.shared.value }
+
 // MARK: - Fonts
 
 /// Her fonts: Playfair Display, Inter and Aboreto, bundled in Fonts/.
@@ -276,18 +310,18 @@ enum NFont {
             kCTFontVariationAttribute: [2003265652: value], // 'wght'
         ]
         let descriptor = CTFontDescriptorCreateWithAttributes(attributes as CFDictionary)
-        return Font(CTFontCreateWithFontDescriptor(descriptor, size, nil))
+        return Font(CTFontCreateWithFontDescriptor(descriptor, sz(size), nil))
     }
 
-    static func playfair(_ size: CGFloat) -> Font { .custom("Playfair Display", size: size) }
-    static func playfairItalic(_ size: CGFloat) -> Font { .custom("PlayfairDisplay-Italic", size: size) }
-    static func aboreto(_ size: CGFloat) -> Font { .custom("Aboreto", size: size) }
+    static func playfair(_ size: CGFloat) -> Font { .custom("Playfair Display", size: sz(size)) }
+    static func playfairItalic(_ size: CGFloat) -> Font { .custom("PlayfairDisplay-Italic", size: sz(size)) }
+    static func aboreto(_ size: CGFloat) -> Font { .custom("Aboreto", size: sz(size)) }
 }
 
 extension View {
     /// Spaced capitals in Inter, the label style used across the designs.
     func caps(_ size: CGFloat, spacing: CGFloat = 0.2, weight: Font.Weight = .semibold) -> some View {
-        font(NFont.inter(size, weight)).tracking(size * spacing).textCase(.uppercase)
+        font(NFont.inter(size, weight)).tracking(sz(size) * spacing).textCase(.uppercase)
     }
 }
 

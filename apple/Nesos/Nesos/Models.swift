@@ -206,6 +206,8 @@ struct AppearanceSettings: Codable {
     var staticBackground: Bool?
     var personalColor: String?
     var displayName: String?
+    /// Project ids in the order the person arranged them (nil: never arranged).
+    var projectOrder: [String]?
 }
 
 struct ProjectFile: Decodable, Identifiable {

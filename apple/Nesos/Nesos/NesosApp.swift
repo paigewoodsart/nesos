@@ -19,6 +19,14 @@ struct NesosApp: App {
         let auth = AuthStore()
         _auth = State(initialValue: auth)
         _store = State(initialValue: AppStore(auth: auth))
+        #if os(iOS)
+        // iPad: start at the right size, before the first layout.
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // Leave out the status bar and home indicator, as the first layout will.
+            let screen = UIScreen.main.bounds.size
+            UIScale.shared.fit(to: CGSize(width: screen.width, height: screen.height - 44))
+        }
+        #endif
     }
 
     var body: some Scene {
@@ -33,9 +41,9 @@ struct NesosApp: App {
                 .frame(minWidth: 900, minHeight: 600)
                 #endif
         }
+        #if os(macOS)
         .commands {
             // File menu: New Task (Cmd+N), New Project (Cmd+Shift+N).
-            // Also works with a keyboard on iPad.
             CommandGroup(replacing: .newItem) {
                 Button("New Task") { router.sheet = .task }
                     .keyboardShortcut("n")
@@ -44,7 +52,7 @@ struct NesosApp: App {
                     .keyboardShortcut("n", modifiers: [.command, .shift])
                     .disabled(!auth.isSignedIn)
             }
-            // View menu: reload, and planner size on Mac and iPad, like a browser.
+            // View menu: reload and planner size, like a browser.
             CommandGroup(after: .toolbar) {
                 Button("Reload Planner") { router.reload() }
                     .keyboardShortcut("r")
@@ -63,6 +71,7 @@ struct NesosApp: App {
                 Divider()
             }
         }
+        #endif
 
         #if os(macOS)
         Settings {

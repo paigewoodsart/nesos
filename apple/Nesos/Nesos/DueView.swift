@@ -21,7 +21,7 @@ struct DueView: View {
         Screen {
             HeaderBar(onBack: { path.removeLast() }, onAccount: { path.append(.profile) })
 
-            VStack(spacing: 10) {
+            VStack(spacing: sz(10)) {
                 ForEach(DueSection.allCases) { section in
                     if section == open {
                         openSection(section)
@@ -32,7 +32,7 @@ struct DueView: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.bottom, keyboardUp ? 0 : 26)
+            .padding(.bottom, sz(keyboardUp ? 0 : 26))
         }
         .trackKeyboard($keyboardUp)
     }
@@ -47,7 +47,7 @@ struct DueView: View {
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Text(section.title).caps(10)
-                    .padding(EdgeInsets(top: 12, leading: 14, bottom: 0, trailing: 12))
+                    .padding(EdgeInsets(top: sz(12), leading: sz(14), bottom: 0, trailing: sz(12)))
                 Spacer(minLength: 0)
                 TileBar(leading: 14, trailing: 12) {
                     Text("\(store.count(section))").caps(10)
@@ -57,9 +57,9 @@ struct DueView: View {
             }
             .foregroundStyle(store.palette.text(section))
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 64)
+            .frame(height: sz(64))
             .background(store.palette.color(section))
-            .clipShape(RoundedRectangle(cornerRadius: 7))
+            .clipShape(RoundedRectangle(cornerRadius: sz(7)))
         }
         .buttonStyle(.plain)
     }
@@ -79,7 +79,7 @@ struct DueView: View {
                         Spacer()
                         Text("\(openItems.count)").font(NFont.playfair(28))
                     }
-                    .padding(EdgeInsets(top: 16, leading: 16, bottom: 0, trailing: 14))
+                    .padding(EdgeInsets(top: sz(16), leading: sz(16), bottom: 0, trailing: sz(14)))
                     Spacer(minLength: 0)
                     TileBar(height: 28, leading: 16, trailing: 12) {
                         Text(summary(section, tasks: openItems.count, projects: projectCount)).caps(10).lineLimit(1)
@@ -87,7 +87,7 @@ struct DueView: View {
                         Icon(.chevronUp, size: 14)
                     }
                 }
-                .frame(height: 96)
+                .frame(height: sz(96))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -98,22 +98,22 @@ struct DueView: View {
                 Button {
                     withAnimation(.easeOut(duration: 0.2)) { adding.toggle(); editingId = nil }
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: sz(6)) {
                         Text(adding ? "CLOSE" : "ADD").caps(11, spacing: 0.24)
                         Icon(adding ? .close : .plus, size: 13)
                     }
-                    .frame(height: 28)
+                    .frame(height: sz(28))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-            .padding(EdgeInsets(top: 10, leading: 16, bottom: 6, trailing: 14))
+            .padding(EdgeInsets(top: sz(10), leading: sz(16), bottom: sz(6), trailing: sz(14)))
 
             if adding {
                 TaskEditCard(mode: .new, projectId: nil, defaultDue: defaultDue(section), fallbackHex: store.palette.hex(section)) {
                     withAnimation(.easeOut(duration: 0.2)) { adding = false }
                 }
-                .padding(EdgeInsets(top: 0, leading: 10, bottom: 8, trailing: 10))
+                .padding(EdgeInsets(top: 0, leading: sz(10), bottom: sz(8), trailing: sz(10)))
             }
 
             if items.isEmpty {
@@ -121,24 +121,24 @@ struct DueView: View {
                     .font(NFont.inter(13)).italic()
                     .opacity(0.9)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(EdgeInsets(top: 4, leading: 16, bottom: 18, trailing: 16))
+                    .padding(EdgeInsets(top: sz(4), leading: sz(16), bottom: sz(18), trailing: sz(16)))
             } else {
                 BarScroll(thumb: .white.opacity(0.75), gap: 6, hugs: true) {
-                    LazyVStack(spacing: 6) {
+                    LazyVStack(spacing: sz(6)) {
                         ForEach(items) { task in
                             row(task)
                         }
                     }
-                    .padding(.bottom, 12)
+                    .padding(.bottom, sz(12))
                 }
                 .scrollFade()
-                .padding(.leading, 10)
-                .padding(.trailing, 4)
+                .padding(.leading, sz(10))
+                .padding(.trailing, sz(4))
             }
         }
         .foregroundStyle(store.palette.text(section))
         .background(store.palette.color(section))
-        .clipShape(RoundedRectangle(cornerRadius: 7))
+        .clipShape(RoundedRectangle(cornerRadius: sz(7)))
     }
 
     @ViewBuilder private func row(_ task: ProjectTask) -> some View {
