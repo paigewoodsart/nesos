@@ -14,6 +14,7 @@ import { DailyAffirmation } from "./DailyAffirmation";
 import { ColorSwatches } from "./ColorPicker";
 import { ExportModal } from "./ExportModal";
 import { useProjectTimer, formatElapsed } from "@/hooks/useProjectTimer";
+import type { BoardColumns } from "@/hooks/useBoardColumns";
 import type { Client, ClientTask, ClientFile, ClientSession, Task, Goal, CalendarEvent } from "@/types";
 
 function formatSessionDuration(minutes: number | null): string {
@@ -997,6 +998,11 @@ interface StickyBoardProps {
   sessions: ClientSession[];
   onAddSession: (session: Omit<ClientSession, "id" | "createdAt">) => void;
   onRemoveSession: (id: string) => void;
+  /** How many columns fit (see hooks/useBoardColumns.ts). */
+  columns?: BoardColumns;
+  /** On narrower boards, the hidden side panels open in a drawer. */
+  sidePanelsOpen?: boolean;
+  onCloseSidePanels?: () => void;
 }
 
 export function StickyBoard({
@@ -1006,8 +1012,12 @@ export function StickyBoard({
   weekTasks, onAddWeekTask, onToggleWeekTask, onRemoveWeekTask, onRenameWeekTask,
   weekGoals, longtermGoals, onToggleGoal, onRemoveGoal, onRenameGoal, onAddGoal,
   brainDump, onBrainDumpChange, theme = "original", colorResetKey = 0, userName, sessions, onAddSession, onRemoveSession,
+  columns = 4, sidePanelsOpen = false, onCloseSidePanels,
 }: StickyBoardProps) {
   const [activeClientId, setActiveClientId] = useState<string | null>(null);
+  // Two-column board: which due list (Overdue, Today, This Week) fills the main column.
+  const [openDue, setOpenDue] = useState<SystemKey | null>(null);
+  const openProject = (id: string) => { setOpenDue(null); setActiveClientId(id); };
   const [exportClientId, setExportClientId] = useState<string | null>(null);
   const { play: playTimer, pause: pauseTimer, logTime, discard: discardTimer, getElapsedMs, isRunning: isTimerRunning, hasElapsed: hasTimerElapsed } = useProjectTimer(onAddSession);
   const [timerLogOpen, setTimerLogOpen] = useState<string | null>(null);
@@ -1170,7 +1180,8 @@ export function StickyBoard({
   const workspaceColIdx = 2;
 
   // ── Tile content renderer ────────────────────────────────────────
-  const renderTileContent = (key: TileKey) => {
+  // `expanded` shows a panel open with no collapse arrow (two-column board).
+  const renderTileContent = (key: TileKey, { expanded = false }: { expanded?: boolean } = {}) => {
     if (key === "__goals__") {
       return (
         <NotePanel
@@ -1213,8 +1224,8 @@ export function StickyBoard({
           colorOptions={systemColorOptions}
           onTitleChange={(title) => updateSystemConfig("__overdue__", { title })}
           onColorChange={(color) => updateSystemConfig("__overdue__", { color })}
-          collapsed={!!panelCollapsed["__overdue__"]}
-          onToggleCollapse={() => togglePanelCollapse("__overdue__")}
+          collapsed={!expanded && !!panelCollapsed["__overdue__"]}
+          onToggleCollapse={expanded ? undefined : () => togglePanelCollapse("__overdue__")}
           theme={theme}
         >
           {overdueItems.length === 0 ? (
@@ -1223,7 +1234,7 @@ export function StickyBoard({
             overdueItems.map((t) => (
               <AggregatedTaskRow key={t.id} task={t} clientColor={t.clientColor}
                 onToggle={() => onToggleClientTask(t.clientId, t.id)}
-                onOpenProject={() => setActiveClientId(t.clientId)}
+                onOpenProject={() => openProject(t.clientId)}
               />
             ))
           )}
@@ -1238,8 +1249,8 @@ export function StickyBoard({
           colorOptions={systemColorOptions}
           onTitleChange={(title) => updateSystemConfig("__today__", { title })}
           onColorChange={(color) => updateSystemConfig("__today__", { color })}
-          collapsed={!!panelCollapsed["__today__"]}
-          onToggleCollapse={() => togglePanelCollapse("__today__")}
+          collapsed={!expanded && !!panelCollapsed["__today__"]}
+          onToggleCollapse={expanded ? undefined : () => togglePanelCollapse("__today__")}
           theme={theme}
         >
           {todayMeetings.length === 0 && todayTasks.length === 0 && (
@@ -1256,7 +1267,7 @@ export function StickyBoard({
               {todayMeetings.length > 0 && <div className="my-2 border-t" style={{ borderColor: "rgba(26,26,26,0.07)" }} />}
               <p className="text-[9px] uppercase tracking-widest mb-1" style={{ fontFamily: "var(--font-body)", color: "#1A1A1A", opacity: 0.5 }}>Due Today</p>
               {todayTasks.map((t) => (
-                <AggregatedTaskRow key={t.id} task={t} clientColor={t.clientColor} onToggle={() => onToggleClientTask(t.clientId, t.id)} onOpenProject={() => setActiveClientId(t.clientId)} />
+                <AggregatedTaskRow key={t.id} task={t} clientColor={t.clientColor} onToggle={() => onToggleClientTask(t.clientId, t.id)} onOpenProject={() => openProject(t.clientId)} />
               ))}
             </>
           )}
@@ -1271,8 +1282,8 @@ export function StickyBoard({
           colorOptions={systemColorOptions}
           onTitleChange={(title) => updateSystemConfig("__week__", { title })}
           onColorChange={(color) => updateSystemConfig("__week__", { color })}
-          collapsed={!!panelCollapsed["__week__"]}
-          onToggleCollapse={() => togglePanelCollapse("__week__")}
+          collapsed={!expanded && !!panelCollapsed["__week__"]}
+          onToggleCollapse={expanded ? undefined : () => togglePanelCollapse("__week__")}
           theme={theme}
         >
           {weekMeetings.length > 0 && (
@@ -1286,7 +1297,7 @@ export function StickyBoard({
             <>
               <p className="text-[9px] uppercase tracking-widest mb-1" style={{ fontFamily: "var(--font-body)", color: "#1A1A1A", opacity: 0.5 }}>Due This Week</p>
               {weekTasks7.map((t) => (
-                <AggregatedTaskRow key={t.id} task={t} clientColor={t.clientColor} onToggle={() => onToggleClientTask(t.clientId, t.id)} onOpenProject={() => setActiveClientId(t.clientId)} />
+                <AggregatedTaskRow key={t.id} task={t} clientColor={t.clientColor} onToggle={() => onToggleClientTask(t.clientId, t.id)} onOpenProject={() => openProject(t.clientId)} />
               ))}
               <div className="my-2 border-t" style={{ borderColor: "rgba(26,26,26,0.07)" }} />
             </>
@@ -1364,7 +1375,7 @@ export function StickyBoard({
                   </button>
                   <button
                     draggable
-                    onClick={() => setActiveClientId(active ? null : c.id)}
+                    onClick={() => (active ? setActiveClientId(null) : openProject(c.id))}
                     onDragStart={(e) => {
                       e.stopPropagation();
                       setDragId(c.id);
@@ -1451,7 +1462,7 @@ export function StickyBoard({
           colorOptions={clientColorOptions}
           onAdd={async (name, color) => {
             const client = await onAddClient(name, color);
-            setActiveClientId(client.id);
+            openProject(client.id);
           }}
         />
       );
@@ -1706,38 +1717,136 @@ export function StickyBoard({
     );
   };
 
+  // ── Narrower boards (see hooks/useBoardColumns.ts) ───────────────
+  const DUE_KEYS: SystemKey[] = ["__overdue__", "__today__", "__week__"];
+  const isDueKey = (k: TileKey): boolean => (DUE_KEYS as TileKey[]).includes(k);
+  const visibleCols: ColKey[] = columns === 4 ? COLS : columns === 3 ? ["col2", "col3", "col4"] : ["col2", "col3"];
+  const hiddenTiles: TileKey[] = columns === 4 ? [] : columns === 3 ? layout.col1 : [...layout.col1, ...layout.col4];
+  // Of the panels that lose their column: Add Project moves to the top of the
+  // project list, the due lists become buttons (two columns only), and the
+  // rest wait in a drawer opened from the header.
+  const addProjectOnTop = hiddenTiles.includes("__add_project__");
+  const dueTabs = columns === 2 ? DUE_KEYS : [];
+  const drawerTiles = hiddenTiles.filter((k) => k !== "__add_project__" && !(columns === 2 && isDueKey(k)));
+  const dueCounts: Record<SystemKey, number> = {
+    "__overdue__": overdueItems.length,
+    "__today__": todayTasks.length + todayMeetings.length,
+    "__week__": weekTasks7.length + manualPending.length,
+    "__goals__": 0,
+    "__braindump__": 0,
+  };
+  const shownDue = columns === 2 ? openDue : null;
+  const tileShadow = "3px 5px 18px rgba(26,26,26,0.11), 1px 1px 0 rgba(26,26,26,0.04)";
+
   return (
-    <div className="flex-1 flex">
-      {COLS.map((col, colIdx) => {
-        const tiles = layout[col];
-        const isWorkspace = colIdx === workspaceColIdx;
-        if (!tiles.length && !isWorkspace) return null;
+    <div className="flex-1 min-w-0 flex flex-col">
+      {dueTabs.length > 0 && (
+        <div className="flex-shrink-0 flex gap-3 px-3 pt-3">
+          {dueTabs.map((key) => {
+            const cfg = systemConfig[key];
+            const tc = theme === "neutral" ? noteTextColorWarm(cfg.color) : noteTextColor(cfg.color);
+            const open = shownDue === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={open}
+                onClick={() => setOpenDue(open ? null : key)}
+                className="flex-1 min-w-0 h-12 flex items-center justify-between gap-2 pl-4 pr-3 transition-opacity hover:opacity-90"
+                style={{
+                  backgroundColor: cfg.color, color: tc, boxShadow: tileShadow,
+                  outline: open ? "2px solid rgba(26,26,26,0.55)" : "none", outlineOffset: 2,
+                }}
+              >
+                <span className="text-xs font-semibold uppercase tracking-[0.2em] truncate" style={{ fontFamily: "var(--font-body)" }}>
+                  {cfg.title}
+                </span>
+                <span className="flex items-center gap-2 flex-shrink-0">
+                  <span className="text-lg leading-none" style={{ fontFamily: "var(--font-serif)" }}>{dueCounts[key]}</span>
+                  <span aria-hidden="true" style={{ opacity: 0.6, fontSize: 14 }}>›</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-        const isDragTarget = dragOverCol === col && !!panelDragKey && !dragId && (col === "col1" || col === "col4");
-        const colClass = isWorkspace
-          ? "flex-1 min-w-0 flex flex-col gap-3 p-3 pb-10 overflow-y-auto border-l border-white/20"
-          : col === "col4"
-            ? "w-[300px] flex-shrink-0 flex flex-col gap-3 p-3 pb-10 overflow-y-auto border-l border-white/20"
-            : "w-[300px] flex-shrink-0 flex flex-col gap-3 p-3 pb-10 overflow-y-auto border-r border-white/20";
+      <div className="flex-1 min-h-0 flex">
+        {visibleCols.map((col) => {
+          const tiles = layout[col];
+          const isWorkspace = col === COLS[workspaceColIdx];
+          const showAddProject = col === "col2" && addProjectOnTop;
+          if (!tiles.length && !isWorkspace && !showAddProject) return null;
 
-        return (
-          <div
-            key={col}
-            className={colClass}
-            style={{ outline: isDragTarget ? "1px dashed rgba(26,26,26,0.15)" : "none", outlineOffset: -3 }}
-            onDragOver={(e) => { if (!dragId && (col === "col1" || col === "col4")) { e.preventDefault(); setDragOverCol(col); } }}
-            onDrop={(e) => {
-              if (dragId || !panelDragKey || !panelDragSourceCol || (col !== "col1" && col !== "col4")) { clearPanelDrag(); return; }
-              e.preventDefault();
-              moveTile(panelDragKey, panelDragSourceCol, col, layout[col].length);
-              clearPanelDrag();
+          const isDragTarget = dragOverCol === col && !!panelDragKey && !dragId && (col === "col1" || col === "col4");
+          const sideWidth = col === "col2" && columns === 3 ? "w-[280px]" : col === "col2" && columns === 2 ? "w-[260px]" : "w-[300px]";
+          const colClass = isWorkspace
+            ? "flex-1 min-w-0 flex flex-col gap-3 p-3 pb-10 overflow-y-auto border-l border-white/20"
+            : col === "col4"
+              ? `${sideWidth} flex-shrink-0 flex flex-col gap-3 p-3 pb-10 overflow-y-auto border-l border-white/20`
+              : `${sideWidth} flex-shrink-0 flex flex-col gap-3 p-3 pb-10 overflow-y-auto border-r border-white/20`;
+
+          return (
+            <div
+              key={col}
+              className={colClass}
+              style={{ outline: isDragTarget ? "1px dashed rgba(26,26,26,0.15)" : "none", outlineOffset: -3 }}
+              onDragOver={(e) => { if (!dragId && (col === "col1" || col === "col4")) { e.preventDefault(); setDragOverCol(col); } }}
+              onDrop={(e) => {
+                if (dragId || !panelDragKey || !panelDragSourceCol || (col !== "col1" && col !== "col4")) { clearPanelDrag(); return; }
+                e.preventDefault();
+                moveTile(panelDragKey, panelDragSourceCol, col, layout[col].length);
+                clearPanelDrag();
+              }}
+            >
+              {showAddProject && (
+                <div key="__add_project__" className="flex flex-col flex-shrink-0">{renderTileContent("__add_project__")}</div>
+              )}
+              {tiles.map((key, i) => renderTile(key, col, i))}
+              {isWorkspace && (shownDue ? renderTileContent(shownDue, { expanded: true }) : renderWorkspace())}
+            </div>
+          );
+        })}
+      </div>
+
+      {columns < 4 && sidePanelsOpen && (
+        <>
+          <div className="fixed inset-0 z-40 bg-paper-ink/10 backdrop-blur-[1px]" onClick={onCloseSidePanels} />
+          <aside
+            aria-label="Calendar and more"
+            className="fixed left-0 top-0 bottom-0 z-50 w-[324px] max-w-[90vw] flex flex-col gap-3 p-3 pb-10 overflow-y-auto border-r"
+            style={{
+              backgroundColor: "rgba(249,248,246,0.88)",
+              borderColor: "rgba(255,255,255,0.6)",
+              backdropFilter: "blur(18px) saturate(160%)",
+              WebkitBackdropFilter: "blur(18px) saturate(160%)",
+              boxShadow: "8px 0 28px rgba(26,26,26,0.14)",
             }}
           >
-            {tiles.map((key, i) => renderTile(key, col, i))}
-            {isWorkspace && renderWorkspace()}
-          </div>
-        );
-      })}
+            <div className="flex items-center justify-between pl-1 flex-shrink-0">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-paper-ink-light" style={{ fontFamily: "var(--font-body)" }}>
+                Calendar and more
+              </span>
+              <button
+                type="button"
+                onClick={onCloseSidePanels}
+                aria-label="Close"
+                className="w-11 h-11 flex items-center justify-center text-paper-ink-light hover:text-paper-ink transition-colors text-xl"
+              >
+                ×
+              </button>
+            </div>
+            {drawerTiles.length === 0 && (
+              <p className="text-xs italic px-1" style={{ fontFamily: "var(--font-body)", color: "#1A1A1A", opacity: 0.5 }}>
+                Nothing tucked away. All your panels are on the board.
+              </p>
+            )}
+            {drawerTiles.map((key) => (
+              <div key={key} className="flex flex-col flex-shrink-0">{renderTileContent(key)}</div>
+            ))}
+          </aside>
+        </>
+      )}
     </div>
   );
 }
