@@ -413,3 +413,13 @@ Where it lives:
 Build number is 4 for this change.
 
 Checked by Claude: the website against a stand-in account (first device seeds, drag saves, second device adopts, change shows on refocus, brand new device gets the order). Not yet checked: the real database column, and the app on a device.
+
+## Photos on day notes removed (Dec 12, 2026)
+
+Paige asked for this while answering Apple's review questions for the Mac app: "remove the photo, I don't like that anyways."
+
+- The day notes on the website planner (and so the Mac app) had a button to attach a photo and turn handwriting into text. The photo went to Anthropic to be read, with no permission step. Apple's rule 5.1.2(i) requires one.
+- Removed: the button (`NoteCard.tsx`), its component (`PhotoAttachment.tsx`) and the server route (`/api/ai/ocr`).
+- Photos people already attached stay in their browser's storage. They are just no longer shown.
+- The only AI use left is the daily quote (`/api/ai/affirmation`). It sends nothing about the person.
+- The iPhone and iPad app never had this feature.
