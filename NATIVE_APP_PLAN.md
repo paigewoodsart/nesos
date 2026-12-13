@@ -423,3 +423,12 @@ Paige asked for this while answering Apple's review questions for the Mac app: "
 - Photos people already attached stay in their browser's storage. They are just no longer shown.
 - The only AI use left is the daily quote (`/api/ai/affirmation`). It sends nothing about the person.
 - The iPhone and iPad app never had this feature.
+
+## Mac app: signed out goes straight to the app's own sign-in screen (Dec 12, 2026)
+
+Found while Paige recorded the Mac app for App Review. After Sign out (or Delete account) from the planner's three dots menu, the Mac window showed the website's signed-out page: Sign in with Google and "Continue without account", with no Sign in with Apple. Apple requires Sign in with Apple wherever Google sign-in is offered.
+
+- Fix is on the website only (`PlannerView.tsx`, `needsAppSignIn`). Inside the app, a signed-out planner now heads for `/api/auth/signin`. The app already catches that address and shows its native sign-in screen, which has both buttons (`DesktopPlannerView.swift`, `onNeedsSignIn`).
+- Browsers are not affected. They still get the website's own page.
+- No new build is needed.
+- Not yet seen working in the real Mac app.
