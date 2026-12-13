@@ -81,6 +81,15 @@ function PlannerInner({ weekId: initialWeekId }: PlannerViewProps) {
     } catch {}
   }, [authStatus, store.loaded, clientStore.loaded]);
 
+  // Inside the Mac app, someone who is signed out never sees the website's
+  // own sign-in page (it has no Sign in with Apple). The app has its own
+  // sign-in screen. Heading for /api/auth/signin is what tells the app to
+  // show it (see DesktopPlannerView.swift).
+  const needsAppSignIn = inApp && authStatus === "unauthenticated";
+  useEffect(() => {
+    if (needsAppSignIn) window.location.assign("/api/auth/signin");
+  }, [needsAppSignIn]);
+
   const handleDayChange = useCallback((d: Date) => {
     setActiveDate(d);
     setActiveWeekId(getWeekId(d));
@@ -101,6 +110,14 @@ function PlannerInner({ weekId: initialWeekId }: PlannerViewProps) {
   const handleSelectSession = useCallback((session: ClientSession) => {
     setOpenSession(session);
   }, []);
+
+  if (needsAppSignIn) {
+    return (
+      <div className="flex items-center justify-center h-dvh bg-paper-cream">
+        <img src="/nesos-favicon-lm.webp" alt="Nesos" className="h-10 w-10 object-contain animate-pulse-soft" />
+      </div>
+    );
+  }
 
   if (!isMobile && authStatus === "unauthenticated" && !bypassLanding) {
     return <MobileHome isLoggedIn={false} onOpenDrawer={() => setBypassLanding(true)} />;
