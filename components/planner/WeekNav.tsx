@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { format, addMonths, subMonths } from "date-fns";
 import { prevWeekId, nextWeekId, getWeekId, formatWeekRange } from "@/lib/dates";
 import { useSession, signIn, signOut } from "next-auth/react";
+import { askConfirm, showNotice } from "@/lib/askConfirm";
 import type { View } from "./ViewToggle";
 import type { Theme } from "@/lib/theme";
 import { THEME_LABELS, THEME_SWATCH_COLOR } from "@/lib/theme";
@@ -49,14 +50,20 @@ function UserMenu({ session, theme, onThemeChange, onApplyNeutralColors, customC
   const name = session.user?.name?.split(" ")[0] ?? email;
 
   const handleDelete = async () => {
-    if (!confirm("This will permanently delete all your Nesos data. This cannot be undone. Are you sure?")) return;
+    const sure = await askConfirm(
+      "This will permanently delete all your Nesos data. This cannot be undone. Are you sure?",
+      "Delete account",
+    );
+    if (!sure) return;
     setDeleting(true);
     try {
-      await fetch("/api/account/delete", { method: "DELETE" });
+      const res = await fetch("/api/account/delete", { method: "DELETE" });
+      // Only sign out once the account is really gone.
+      if (!res.ok) throw new Error("delete failed");
       await signOut();
     } catch {
       setDeleting(false);
-      alert("Something went wrong. Please try again.");
+      await showNotice("Something went wrong and your account was not deleted. Please try again.");
     }
   };
 

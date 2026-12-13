@@ -432,3 +432,14 @@ Found while Paige recorded the Mac app for App Review. After Sign out (or Delete
 - Browsers are not affected. They still get the website's own page.
 - No new build is needed.
 - Not yet seen working in the real Mac app.
+
+## Mac app: "are you sure?" questions now work (Dec 12, 2026)
+
+Paige could not delete an account in the Mac app while recording for App Review.
+
+- Cause: the planner asked "are you sure?" with the browser's `confirm()`. Inside the Mac app's web view that shows nothing and answers "no". So Delete account did nothing. Deleting a task, removing a project and deleting a timer session had the same hidden problem on Mac.
+- Fix (website only, no new build): `lib/askConfirm.ts` draws the question in the planner's own style. Used in `WeekNav.tsx` (delete account), `StickyBoard.tsx` (task, project), `StickyNote.tsx` (project) and `ClientPanel.tsx` (session). The phone-browser screens under `components/mobile` still use `confirm()`, which works in browsers.
+- Delete account now only signs out if the delete really worked, and says so if it did not.
+- `/api/account/delete` now also removes attached files (the stored files and their records) and the person's settings. Before, those were left behind.
+- Checked by Claude in a browser with sample data: the question shows, Cancel and Escape keep the task, Delete removes it. Not yet seen in the real Mac app.
+- A later Mac build could also answer `confirm()` natively (WKUIDelegate), as a safety net.

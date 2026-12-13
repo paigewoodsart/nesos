@@ -9,7 +9,22 @@ export async function DELETE(req: NextRequest) {
   if (!email) return new Response("Unauthorized", { status: 401 });
 
   const supabase = createServerClient();
-  const tables = ["tasks", "notes", "goals", "braindumps", "client_sessions", "client_tasks", "clients"];
+  // Attached files: remove the stored files first, then their records below.
+  const { data: files, error: filesError } = await supabase
+    .from("client_files").select("file_path").eq("user_email", email);
+  if (filesError) return new Response("Could not read files", { status: 500 });
+  const paths = (files ?? [])
+    .map((f) => f.file_path)
+    .filter((path): path is string => typeof path === "string" && path.length > 0);
+  for (let i = 0; i < paths.length; i += 100) {
+    const { error } = await supabase.storage.from("Client files").remove(paths.slice(i, i + 100));
+    if (error) return new Response("Could not delete files", { status: 500 });
+  }
+
+  const tables = [
+    "tasks", "notes", "goals", "braindumps", "client_sessions", "client_tasks",
+    "client_files", "clients", "user_settings",
+  ];
   for (const table of tables) {
     const { error } = await supabase.from(table).delete().eq("user_email", email);
     if (error) return new Response(`Could not delete ${table}`, { status: 500 });
