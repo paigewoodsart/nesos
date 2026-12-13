@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
-import { PhotoAttachment } from "./PhotoAttachment";
 import type { Note } from "@/types";
 
 interface NoteCardProps {
@@ -9,10 +8,12 @@ interface NoteCardProps {
   dayIndex: number;
   weekId: string;
   onSave: (text: string, photoIds?: string[]) => void;
+  // Photos on notes were removed in December 2026. The callers still pass
+  // this, so it stays in the list and is ignored.
   onAddPhoto: (photoId: string) => void;
 }
 
-export function NoteCard({ note, dayIndex, weekId, onSave, onAddPhoto }: NoteCardProps) {
+export function NoteCard({ note, onSave }: NoteCardProps) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(note?.text ?? "");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -22,8 +23,6 @@ export function NoteCard({ note, dayIndex, weekId, onSave, onAddPhoto }: NoteCar
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => onSave(value), 600);
   }, [onSave]);
-
-  const noteId = note?.id ?? `${weekId}-${dayIndex}`;
 
   return (
     <div className="px-3 pb-3">
@@ -45,11 +44,6 @@ export function NoteCard({ note, dayIndex, weekId, onSave, onAddPhoto }: NoteCar
             rows={3}
             className="w-full text-sm bg-paper-warm/60 border-2 border-paper-line rounded-sm px-3 py-2 outline-none resize-none text-paper-ink placeholder:text-paper-line/70 focus:border-paper-ink-light transition-colors leading-relaxed"
             style={{ fontFamily: "var(--font-body)" }}
-          />
-          <PhotoAttachment
-            noteId={noteId}
-            photoIds={note?.photoIds ?? []}
-            onPhotoAdded={onAddPhoto}
           />
         </div>
       )}
