@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { toZonedTime, formatInTimeZone } from "date-fns-tz";
-import { getWeekId, isoToMinutes, TZ } from "@/lib/dates";
+import { format } from "date-fns";
+import { getWeekId, isoToMinutes } from "@/lib/dates";
 import type { ClientSession } from "@/types";
 
 const STORAGE_KEY = "nesos-project-timers";
@@ -112,8 +112,8 @@ export function useProjectTimer(onAddSession: (session: Omit<ClientSession, "id"
     const startIso = new Date(startedAt).toISOString();
     const endIso = new Date(now).toISOString();
     const weekId = getWeekId(new Date(now));
-    const zonedNow = toZonedTime(new Date(now), TZ);
-    const dayIndex = (zonedNow.getDay() + 6) % 7;
+    // Logged on the person's own clock (see lib/dates.ts).
+    const dayIndex = (new Date(now).getDay() + 6) % 7;
     const actualMinutes = Math.max(1, Math.round(totalMs / 60000));
 
     onAddSessionRef.current({
@@ -124,7 +124,7 @@ export function useProjectTimer(onAddSession: (session: Omit<ClientSession, "id"
       endMinute: isoToMinutes(endIso),
       actualMinutes,
       notes: label,
-      date: formatInTimeZone(new Date(now), TZ, "yyyy-MM-dd"),
+      date: format(new Date(now), "yyyy-MM-dd"),
     });
 
     const next = { ...timersRef.current };

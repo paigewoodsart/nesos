@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           className="text-sm text-paper-ink-light mb-10"
           style={{ fontFamily: "var(--font-serif)", fontStyle: "italic" }}
         >
-          Privacy Policy · Effective April 30, 2026
+          Privacy Policy · Effective December 12, 2026
         </p>
 
         <div
@@ -29,10 +29,19 @@ export default function PrivacyPage() {
               What we collect
             </h2>
             <p>
-              When you sign in with Google, Nesos receives your name and email address from Google. We store this to identify your account and scope your data.
+              When you sign in with Google or with Apple, Nesos receives your name and email address from them. If you choose Apple&apos;s Hide My Email, we receive the private address Apple creates for you instead. We store this to identify your account and scope your data.
             </p>
             <p className="mt-3">
-              We also store content you create within the app: tasks, goals, projects, notes, calendar sessions, and any other planning data you enter. This content is associated with your email address and stored in a secure database.
+              We also store what you create in Nesos: projects, tasks, goals, notes, timer sessions, and any files you attach to a project. We store a few settings too, such as your colors, the name you like to be greeted by, and the order of your projects. All of this is tied to your email address.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold uppercase tracking-widest text-paper-ink mb-3" style={{ fontFamily: "var(--font-body)", fontSize: "11px" }}>
+              Using Nesos without an account
+            </h2>
+            <p>
+              You can try Nesos without signing in. In that case nothing you enter is sent to our servers. In the iPhone and iPad app it stays on your device. On the website it is not kept between visits.
             </p>
           </section>
 
@@ -41,8 +50,20 @@ export default function PrivacyPage() {
               How we store it
             </h2>
             <p>
-              Your data is stored in a PostgreSQL database hosted by Supabase. It is scoped entirely to your email address - no other user can access your data. We do not use shared or pooled data structures.
+              Your data is stored in a PostgreSQL database hosted by Supabase. Files you attach are kept in private storage there, and are only opened through short-lived links made for you. Everything is scoped entirely to your email address - no other user can access your data. We do not use shared or pooled data structures.
             </p>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold uppercase tracking-widest text-paper-ink mb-3" style={{ fontFamily: "var(--font-body)", fontSize: "11px" }}>
+              Services we rely on
+            </h2>
+            <ul className="list-disc pl-5 space-y-2">
+              <li>Google and Apple, to sign you in.</li>
+              <li>Supabase, to store your data and attached files.</li>
+              <li>Vercel, to host Nesos.</li>
+              <li>Anthropic, an AI service, to choose the short daily quote on the board. Nothing about you or your content is sent to it.</li>
+            </ul>
           </section>
 
           <section>
@@ -50,7 +71,7 @@ export default function PrivacyPage() {
               What we do not do
             </h2>
             <ul className="list-disc pl-5 space-y-2">
-              <li>We do not sell, share, or rent your data to any third party.</li>
+              <li>We do not sell or rent your data, and we do not share it with anyone beyond the services listed above.</li>
               <li>We do not use your data to train machine learning models.</li>
               <li>We do not display advertising.</li>
               <li>We do not track your behavior across other websites or apps.</li>
@@ -65,7 +86,14 @@ export default function PrivacyPage() {
               Deleting your data
             </h2>
             <p>
-              You can permanently delete your account and all associated data at any time from within the app. Open the menu (···) in the top right corner and choose "Delete account." This action is immediate and irreversible - all your tasks, goals, projects, and notes will be removed from our database.
+              You can permanently delete your account and all associated data at any time from within the app.
+            </p>
+            <ul className="list-disc pl-5 space-y-2 mt-3">
+              <li>On the website and in the Mac app: open the menu (···) in the top right corner and choose &quot;Delete account.&quot;</li>
+              <li>In the iPhone and iPad app: tap the profile button in the top right corner, then &quot;Delete account.&quot;</li>
+            </ul>
+            <p className="mt-3">
+              This action is immediate and irreversible - your projects, tasks, goals, notes, timer sessions, attached files and settings are removed.
             </p>
           </section>
 
@@ -75,13 +103,11 @@ export default function PrivacyPage() {
             </h2>
             <p>
               Questions about this policy or your data can be sent to{" "}
-              <a
-                href="mailto:nesosplanner@gmail.com"
-                className="underline underline-offset-2 hover:text-paper-ink-light transition-colors"
-              >
-                nesosplanner@gmail.com
-              </a>
-              .
+              <a href="mailto:nesosplanner@gmail.com" className="underline underline-offset-2 hover:text-paper-ink-light transition-colors">nesosplanner@gmail.com</a>.
+            </p>
+            <p className="mt-3">
+              Need help using Nesos? See the{" "}
+              <a href="/support" className="underline underline-offset-2 hover:text-paper-ink-light transition-colors">support page</a>.
             </p>
           </section>
 

@@ -443,3 +443,17 @@ Paige could not delete an account in the Mac app while recording for App Review.
 - `/api/account/delete` now also removes attached files (the stored files and their records) and the person's settings. Before, those were left behind.
 - Checked by Claude in a browser with sample data: the question shows, Cancel and Escape keep the task, Delete removes it. Not yet seen in the real Mac app.
 - A later Mac build could also answer `confirm()` natively (WKUIDelegate), as a safety net.
+
+## Dates follow the person's own clock; privacy and support pages (Dec 12, 2026)
+
+Paige: "do it all", after both versions were resubmitted to App Review.
+
+Time zone:
+- The website (and so the Mac app) worked out Overdue, Today, This Week, the current week and timer session dates in Thailand time for everyone. For someone on Pacific time, today's tasks turned Overdue at 9 in the morning, and a timer session logged in the evening got tomorrow's date.
+- `lib/dates.ts` now uses the browser's own clock everywhere. `hooks/useProjectTimer.ts` logs sessions on the local clock. `app/page.tsx` picks this week in the browser, not on the server, because the server does not know the visitor's time zone.
+- Checked by Claude with the date functions run at fixed times in Los Angeles, Bangkok, London and Auckland.
+- Still to do in the next app build: `Week.swift` logs timer sessions from the iPhone and iPad in Thailand time. Change it to the device's clock so it matches.
+
+Pages:
+- `app/privacy/page.tsx`: now covers Sign in with Apple (and Hide My Email), attached files, settings, using Nesos without an account, the services used (Google, Apple, Supabase, Vercel, Anthropic for the daily quote), and where Delete account is on each device. Effective date December 12, 2026.
+- `app/support/page.tsx` (new): nesos.co/support. Contact email and common questions. Use it as the Support URL in App Store Connect the next time the listing can be edited.
