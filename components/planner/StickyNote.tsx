@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
+import { askConfirm } from "@/lib/askConfirm";
 import { ColorSwatches } from "./ColorPicker";
 import { noteTextColor } from "@/lib/colors";
 
@@ -258,7 +259,7 @@ export function StickyNote({
             {onDelete ? (
               <button
                 type="button"
-                onClick={() => { if (confirm("Remove this project?")) { onDelete(); setEditing(false); } }}
+                onClick={() => { askConfirm("Remove this project?", "Remove").then((ok) => { if (ok) { onDelete(); setEditing(false); } }); }}
                 className="py-1.5 px-3 text-xs uppercase tracking-[0.15em] text-paper-ink-light hover:text-white hover:bg-paper-ink transition-colors border border-paper-line"
                 style={{ fontFamily: "var(--font-body)" }}
               >

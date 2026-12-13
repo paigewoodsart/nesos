@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { askConfirm } from "@/lib/askConfirm";
 import { minutesToTime } from "@/lib/dates";
 import { format } from "date-fns";
 import type { Client, ClientTask, ClientSession } from "@/types";
@@ -83,7 +84,7 @@ export function ClientPanel({
         </div>
         <div className="flex gap-2 items-center">
           <button
-            onClick={() => { if (confirm("Delete this session?")) onDeleteSession(session.id); }}
+            onClick={() => { askConfirm("Delete this session?", "Delete").then((ok) => { if (ok) onDeleteSession(session.id); }); }}
             className="text-xs text-paper-ink-light hover:text-paper-rust transition-colors"
             style={{ fontFamily: "var(--font-serif)" }}
           >

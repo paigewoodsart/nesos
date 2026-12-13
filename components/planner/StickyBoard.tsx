@@ -8,6 +8,7 @@ import type { Theme } from "@/lib/theme";
 import { DueBadge } from "@/components/shared/DueBadge";
 import { AddTaskInput } from "@/components/shared/AddTaskInput";
 import { DatePopover } from "@/components/shared/DatePopover";
+import { askConfirm } from "@/lib/askConfirm";
 import { AddGoalInline } from "@/components/shared/AddGoalInline";
 import { MiniCalendar } from "./MiniCalendar";
 import { DailyAffirmation } from "./DailyAffirmation";
@@ -77,7 +78,7 @@ function ClientTaskRow({
   };
 
   const handleDelete = () => {
-    if (confirm("Are you sure you want to delete this task?")) onRemove();
+    askConfirm("Are you sure you want to delete this task?", "Delete").then((ok) => { if (ok) onRemove(); });
   };
 
   return (
@@ -860,7 +861,7 @@ function NotePanel({
               {onDelete && (
                 <button
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => { if (confirm("Remove this project?")) { onDelete(); setEditing(false); } }}
+                  onClick={() => { askConfirm("Remove this project?", "Remove").then((ok) => { if (ok) { onDelete(); setEditing(false); } }); }}
                   className="py-1.5 px-3 text-xs uppercase tracking-[0.15em] text-paper-ink-light hover:text-white hover:bg-paper-ink transition-colors border border-paper-line/40"
                   style={{ fontFamily: "var(--font-body)" }}
                 >
