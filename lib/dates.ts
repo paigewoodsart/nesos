@@ -1,17 +1,16 @@
 import { getISOWeek, getISOWeekYear, startOfISOWeek, endOfISOWeek, addWeeks, format } from "date-fns";
-import { toZonedTime, fromZonedTime, formatInTimeZone } from "date-fns-tz";
 
-export const TZ = "Asia/Bangkok"; // Indochina Time - UTC+7, covers Thailand, Vietnam, Cambodia, Laos
-
-/** Current local date in ICT */
-function nowInTZ(): Date {
-  return toZonedTime(new Date(), TZ);
-}
+// Every date here follows the clock of whoever is looking: the time zone of
+// their own browser (or of the Mac app's window). Until December 2026 this
+// file was fixed to Thailand time for everyone, so for someone in California
+// "today" rolled over at 9 in the morning.
+//
+// The iPhone and iPad app still logs timer sessions in Thailand time
+// (Week.swift). Bring that in line in its next build.
 
 export function getWeekId(date: Date = new Date()): string {
-  const zoned = toZonedTime(date, TZ);
-  const year = getISOWeekYear(zoned);
-  const week = getISOWeek(zoned).toString().padStart(2, "0");
+  const year = getISOWeekYear(date);
+  const week = getISOWeek(date).toString().padStart(2, "0");
   return `${year}-W${week}`;
 }
 
@@ -28,9 +27,9 @@ export function getWeekBounds(weekId: string): { start: string; end: string } {
   const monday = weekIdToDate(weekId);
   const startLocal = startOfISOWeek(monday);
   const endLocal = endOfISOWeek(monday);
-  // Express bounds as midnight ICT so Google Calendar returns the right day's events
-  const start = fromZonedTime(new Date(startLocal.getFullYear(), startLocal.getMonth(), startLocal.getDate(), 0, 0, 0), TZ).toISOString();
-  const end = fromZonedTime(new Date(endLocal.getFullYear(), endLocal.getMonth(), endLocal.getDate(), 23, 59, 59), TZ).toISOString();
+  // Midnight to midnight on the local clock.
+  const start = new Date(startLocal.getFullYear(), startLocal.getMonth(), startLocal.getDate(), 0, 0, 0).toISOString();
+  const end = new Date(endLocal.getFullYear(), endLocal.getMonth(), endLocal.getDate(), 23, 59, 59).toISOString();
   return { start, end };
 }
 
@@ -68,10 +67,10 @@ export function minutesToTime(minutes: number): string {
   return m === 0 ? `${displayH}${period}` : `${displayH}:${m.toString().padStart(2, "0")}${period}`;
 }
 
-/** Convert an ISO datetime string to minutes since midnight in ICT */
+/** Convert an ISO datetime string to minutes since midnight on the local clock */
 export function isoToMinutes(isoString: string): number {
-  const zoned = toZonedTime(new Date(isoString), TZ);
-  return zoned.getHours() * 60 + zoned.getMinutes();
+  const local = new Date(isoString);
+  return local.getHours() * 60 + local.getMinutes();
 }
 
 /** Parse a due date string into a Date. Handles "YYYY-MM-DD", "M/D", "MM/DD". Returns null if unparseable. */
@@ -97,7 +96,7 @@ export function parseDueDate(str: string | null | undefined): Date | null {
 export function dueDateUrgency(str: string | null | undefined): "overdue" | "today" | "soon" | "upcoming" | null {
   const due = parseDueDate(str);
   if (!due) return null;
-  const now = nowInTZ();
+  const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate());
   const diff = Math.floor((dueDay.getTime() - today.getTime()) / 86400000);
@@ -115,8 +114,8 @@ export function formatDueDate(str: string | null | undefined): string | null {
 }
 
 export function isToday(date: Date): boolean {
-  const today = nowInTZ();
-  const check = toZonedTime(date, TZ);
+  const today = new Date();
+  const check = date;
   return (
     check.getFullYear() === today.getFullYear() &&
     check.getMonth() === today.getMonth() &&
@@ -124,9 +123,9 @@ export function isToday(date: Date): boolean {
   );
 }
 
-/** True if `date` falls on today or within the next `days` calendar days in ICT */
+/** True if `date` falls on today or within the next `days` calendar days */
 export function isWithinNextDays(date: Date, days: number): boolean {
-  const now = nowInTZ();
+  const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const futureEnd = new Date(todayStart);
   futureEnd.setDate(todayStart.getDate() + days);
@@ -134,7 +133,7 @@ export function isWithinNextDays(date: Date, days: number): boolean {
   return check >= todayStart && check < futureEnd;
 }
 
-/** True if an ISO datetime string falls on today's date in ICT */
+/** True if an ISO datetime string falls on today's date */
 export function isEventToday(isoString: string): boolean {
   return isToday(new Date(isoString));
 }
@@ -146,7 +145,7 @@ export function isWithinNext24Hours(isoString: string): boolean {
   return then >= now && then <= now + 24 * 60 * 60 * 1000;
 }
 
-/** Format an ISO datetime string as a time label in ICT, e.g. "9am", "2:30pm" */
+/** Format an ISO datetime string as a time label, e.g. "9am", "2:30pm" */
 export function formatEventTime(isoString: string): string {
   return minutesToTime(isoToMinutes(isoString));
 }
