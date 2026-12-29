@@ -457,3 +457,16 @@ Time zone:
 Pages:
 - `app/privacy/page.tsx`: now covers Sign in with Apple (and Hide My Email), attached files, settings, using Nesos without an account, the services used (Google, Apple, Supabase, Vercel, Anthropic for the daily quote), and where Delete account is on each device. Effective date December 12, 2026.
 - `app/support/page.tsx` (new): nesos.co/support. Contact email and common questions. Use it as the Support URL in App Store Connect the next time the listing can be edited.
+
+## Daily check-in so the database is never paused (Dec 28, 2026)
+
+Paige: "all my projects are gone on the website."
+
+- Cause: Supabase had paused the database after a quiet week (free plan). Every `/api/db/*` call answered 500 "fetch failed", and the planner shows an empty board when that happens. Nothing was deleted. Paige clicked Resume project in the Supabase dashboard.
+- While it is paused, sign-in fails in the apps too, which matters while Apple is reviewing them.
+- Fix: `app/api/keepalive/route.ts` reads one row from three tables and returns no data. `vercel.json` has Vercel call it once a day (14:17 UTC; on the Hobby plan it runs some time within that hour, production only).
+- Optional: add a `CRON_SECRET` environment variable in Vercel and the route will only answer Vercel's own call.
+- To check: open nesos.co/api/keepalive. It should say `{"ok":true,"checked":3}`. Failed runs show in Vercel under the project's Cron Jobs.
+- Supabase does not publish exactly how much activity keeps a free project awake. If it ever pauses again, the sure fix is the Pro plan.
+- Still open: the planner shows an empty board when the database cannot be reached. It should say so instead.
+- Also done Dec 27 in App Store Connect (no code): review notes on both versions rewritten with the full answers to Apple's questions, Sign-in required unticked, and a line that a login keeps info saved and in sync between devices.
