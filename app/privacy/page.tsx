@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           className="text-sm text-paper-ink-light mb-10"
           style={{ fontFamily: "var(--font-serif)", fontStyle: "italic" }}
         >
-          Privacy Policy · Effective December 12, 2026
+          Privacy Policy · Effective December 29, 2026
         </p>
 
         <div
@@ -86,7 +86,7 @@ export default function PrivacyPage() {
               Deleting your data
             </h2>
             <p>
-              You can permanently delete your account and all associated data at any time from within the app.
+              You can permanently delete your account and everything you made in Nesos at any time from within the app.
             </p>
             <ul className="list-disc pl-5 space-y-2 mt-3">
               <li>On the website and in the Mac app: open the menu (···) in the top right corner and choose &quot;Delete account.&quot;</li>
@@ -94,6 +94,9 @@ export default function PrivacyPage() {
             </ul>
             <p className="mt-3">
               This action is immediate and irreversible - your projects, tasks, goals, notes, timer sessions, attached files and settings are removed.
+            </p>
+            <p className="mt-3">
+              We keep one small record: your email address and the time you deleted your account. We only use it so that old sign-ins stop working. To have it erased too, email us at the address below.
             </p>
           </section>
 
